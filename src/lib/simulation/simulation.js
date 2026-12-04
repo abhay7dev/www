@@ -1,10 +1,12 @@
 // Runs the background sketch on a canvas: device pixel ratio, resizing, frame pacing, pausing
 // (by the user, when the tab is hidden, or when the canvas is offscreen), reduced motion, theme
-// changes, and cleanup. Loaded with import() from src/routes/(site)/+layout.svelte, so it never
+// changes, clicks (passed to the sketch), and cleanup. Loaded with import() from src/routes/(site)/+layout.svelte, so it never
 // ships on /blog. The sketch to replace lives in ./sketch.js.
-import { draw, setup } from './sketch.js';
+import { draw, setup, spawn } from './sketch.js';
 
 const PAUSED_KEY = 'simulation-paused';
+const INTERACTIVE =
+	'a, button, input, textarea, select, label, summary, dialog, [role="button"], [tabindex]:not([tabindex="-1"])';
 
 // Phones and low-power devices get a lower resolution and frame rate.
 const lowPower = () =>
@@ -49,7 +51,23 @@ export function start(canvas, { palette, reducedMotion }) {
 	let last = 0; // timestamp of the last drawn frame
 	let t = 0; // seconds of running time
 
-	const frame = (dt) => draw(ctx, { state, t, dt, width, height, palette });
+	let fading = 0; // rAF id of a fade-only animation while not running
+	const frame = (dt, advance = true) =>
+		draw(ctx, { state, t, dt, width, height, palette, advance });
+
+	// While stopped (paused, offscreen), a clicked pattern still fades in, without the game moving.
+	function fadeIn() {
+		if (reducedMotion) return frame(1, false); // appear at once
+		cancelAnimationFrame(fading);
+		let last = performance.now();
+		const end = last + 800;
+		const loop = (now) => {
+			frame(Math.min((now - last) / 1000, 0.1), false);
+			last = now;
+			fading = now < end && !raf ? requestAnimationFrame(loop) : 0;
+		};
+		fading = requestAnimationFrame(loop);
+	}
 
 	function resize() {
 		const ratio = Math.min(devicePixelRatio || 1, maxRatio);
@@ -58,7 +76,7 @@ export function start(canvas, { palette, reducedMotion }) {
 		canvas.width = Math.round(width * ratio);
 		canvas.height = Math.round(height * ratio);
 		ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-		state = setup({ width, height, palette });
+		state = setup({ width, height, palette, prev: state });
 		frame(0); // never leave a resized canvas blank, even while paused
 	}
 
@@ -83,6 +101,16 @@ export function start(canvas, { palette, reducedMotion }) {
 		}
 	}
 
+	// A click on the page (not on a control or link) spawns a pattern under the pointer.
+	const onClick = (event) => {
+		// composedPath, not target.closest: the click may have replaced its target (the pause
+		// button swaps its icon) before this listener runs, detaching it from the button.
+		if (event.button || event.composedPath().some((el) => el.matches?.(INTERACTIVE))) return;
+		const rect = canvas.getBoundingClientRect();
+		spawn(state, { x: event.clientX - rect.left, y: event.clientY - rect.top });
+		if (!raf) fadeIn();
+	};
+
 	const onVisibility = () => {
 		hidden = document.hidden;
 		update();
@@ -94,6 +122,7 @@ export function start(canvas, { palette, reducedMotion }) {
 	});
 	resizer.observe(canvas);
 	intersection.observe(canvas);
+	document.addEventListener('click', onClick);
 	document.addEventListener('visibilitychange', onVisibility);
 	resize();
 	update();
@@ -115,10 +144,12 @@ export function start(canvas, { palette, reducedMotion }) {
 		},
 		stop() {
 			cancelAnimationFrame(raf);
+			cancelAnimationFrame(fading);
 			raf = 0;
 			resizer.disconnect();
 			intersection.disconnect();
 			document.removeEventListener('visibilitychange', onVisibility);
+			document.removeEventListener('click', onClick);
 			ctx.clearRect(0, 0, canvas.width, canvas.height);
 		}
 	};

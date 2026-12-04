@@ -1,14 +1,20 @@
 <script>
-	// Non-blog pages. The background simulation mounts here, so it keeps running across
-	// navigation between these pages and is destroyed on entering /blog (which never loads it).
+	// The background simulation, dimmed behind every page. Mounted by the root layout outside
+	// <main>, so route transitions never fade it; the root layout leaves it out under /blog, which
+	// therefore never loads the simulation chunk.
 	import { onMount } from 'svelte';
-	import { page } from '$app/state';
+	import { fade } from 'svelte/transition';
 	import IconPlayerPause from '@tabler/icons-svelte-runes/icons/player-pause';
 	import IconPlayerPlay from '@tabler/icons-svelte-runes/icons/player-play';
 	import { currentPalette, onThemeChange } from '#lib/theme/theme.js';
 
-	let { children } = $props();
+	// home: the homepage, whose first load fades the background up after the name types in.
+	let { home = false } = $props();
 	let canvas;
+	// Leaving for /blog removes this component; it fades out instead of vanishing.
+	const leave = () => ({
+		duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 400
+	});
 	let simulation = $state(null);
 	let paused = $state(false);
 	let motion = $state(false); // the pause control only exists when something can move
@@ -38,13 +44,14 @@
 	}
 </script>
 
-<div class="background" class:dim={page.url.pathname !== '/'} aria-hidden="true">
+<div class="background" class:home aria-hidden="true" out:fade|global={leave()}>
 	<canvas bind:this={canvas}></canvas>
 </div>
 
 {#if motion}
 	<button
 		class="icon-button simulation-toggle"
+		out:fade|global={leave()}
 		type="button"
 		onclick={togglePaused}
 		aria-label={paused ? 'Play background animation' : 'Pause background animation'}
@@ -57,20 +64,13 @@
 	</button>
 {/if}
 
-{@render children()}
-
 <style>
 	.background {
 		position: fixed;
 		inset: 0;
 		z-index: -1;
 		pointer-events: none;
-		transition: opacity 600ms var(--ease-out);
 		animation: background-in 800ms var(--ease-out) backwards;
-	}
-	/* Dimmed behind text on every non-home page. */
-	.dim {
-		opacity: 0.15;
 	}
 	canvas {
 		display: block;
@@ -78,7 +78,7 @@
 		height: 100%;
 	}
 	/* Homepage first load: the background fades up after the name has typed in. */
-	:global(:root:not(.navigated)) .background:not(.dim) {
+	:global(:root:not(.navigated)) .background.home {
 		animation-delay: 1.1s;
 	}
 	@keyframes background-in {

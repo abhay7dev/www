@@ -30,7 +30,7 @@ Set these in the Pages project (not automated by this repo):
 
 ## Where things go
 
-- **Page:** `src/routes/(site)/<name>/+page.svelte` (non-blog pages share the future background layout). Add it to `nav`/`pages` in `src/lib/site.js`.
+- **Page:** `src/routes/(site)/<name>/+page.svelte` (the background simulation runs behind every page outside `/blog`). Add it to `nav`/`pages` in `src/lib/site.js`.
 - **Article:** `src/content/blog/<slug>.svx` with frontmatter `title`, `date` (`YYYY-MM-DD`), `description` (one line), optional `updated`, `draft`, `redirect_from`.
 - **Group:** `src/content/blog/<group>/index.svx` (`title`, `description`; body is the group page) plus posts in that folder. One level only.
 - **Article images:** a folder named like the post, next to it (`<slug>/fig.png`), referenced as `![alt](./<slug>/fig.png "optional caption")`.

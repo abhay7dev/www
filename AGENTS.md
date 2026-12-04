@@ -166,15 +166,15 @@ All in scope for Phase 2. **Approved deviations:** mdsvex runs as an early Vite 
 
 ### Background simulation
 
-- One simulation/generative background, not yet chosen. Do not choose or implement the actual visual; only the scaffold described in [Design](#design-phase-4) is approved.
-- Scope: full strength on the homepage, dimmed on the other non-blog pages (About, Contact, Projects, Experience, Licenses), never under `/blog`. Expected structure: a SvelteKit layout group for non-blog pages owns the background, so it persists across SPA navigation between those pages and is destroyed on entering `/blog`.
+- **Conway's Game of Life** (chosen by the user 2026-12-03): a small grid (8px cells, ~6 generations per second), wrapping edges, Lavender cells at low opacity that fade in and out; a click anywhere on the page that is not a link or control spawns a random known pattern (glider, lightweight spaceship, R-pentomino, acorn, diehard, 5×5 infinite growth) under the pointer, randomly rotated and mirrored; clicked patterns start bright Green (user request 2026-12-03), pass their spark to the cells they give birth to, and fade back to Lavender over ~2.5s. A burned-out board gets an occasional new pattern. Lives in `src/lib/simulation/sketch.js` (tested in `sketch.test.js`); `simulation.js` forwards clicks and passes the previous board to `setup` on resize so it is not reset.
+- Scope (changed by the user 2026-12-03): dimmed on every page including the homepage (normal cells drawn faintly in the sketch, 4.5% alpha in Mocha and 16% in Latte, so clicked cells can be brighter), never under `/blog`. `src/lib/components/chrome/Background.svelte` is mounted by the root layout outside `<main>` (so route transitions never fade it) and left out for `/blog` paths; it persists across navigation between other pages and is destroyed on entering `/blog`. The former `(site)` group layout was removed.
 - Requirements for whatever is chosen: decorative (`aria-hidden`, no content inside); `prefers-reduced-motion` shows a still frame or nothing; visible pause/play control, choice remembered in `localStorage` (wrapped in try/catch); suspend when the tab is hidden or the canvas is offscreen; cap resolution and frame rate on mobile/low-power; if a required feature (e.g. WebGL) is missing, fall back silently to the plain background; overlaid text stays legible; no layout shift; full cleanup on destroy; loaded with dynamic `import()` in `onMount`.
 
 ### Implementation conventions (approved with the plan)
 
 - Client-side rendering stays on site-wide; `prerender = true` in the root layout. Server endpoints (`+server.js`) must export `prerender = true` themselves.
 - 404s: prerendered `/404.html` and `/blog/404.html` with `csr = false`; `+error.svelte` renders the same `NotFound` component for client-side navigation. `paths.relative = false` so 404 pages work at any depth.
-- Simulation (when chosen): mounted in `src/routes/(site)/+layout.svelte`, loaded via dynamic `import()` in `onMount`, full cleanup on destroy (client routing never unloads the page).
+- Simulation: mounted via `Background.svelte` in the root layout (not under `/blog`), loaded via dynamic `import()` in `onMount`, full cleanup on destroy (client routing never unloads the page).
 - Article column `--measure: 70ch`; sticky side TOC (13rem) at ≥ 62rem. Below that, a collapsed `<details>` above the article, plus (with JS) a bottom-right contents button that appears once that scrolls away and opens the TOC in a native `popover` (closes on selection). Blog pages have no simulation pause button, so the corner is free.
 - Giscus: mapping `specific`, term = post slug; hidden until `repoId`/`categoryId` are filled in `src/lib/site.js`.
 - Inline interactive demos in articles go inside `<Interactive>` so the RSS feed shows a link instead. Custom interactive components read `getContext('feed')` and render a link when it is set.
@@ -232,13 +232,13 @@ All **confirmed** by the user 2026-11-16 unless marked. Inspiration: refact0r.de
 
 ### Homepage
 
-- Name (h1, typewriter), lorem one-line tagline (from `site.js`), social icon links; vertically centered, left-aligned block, over the full-strength simulation. No nav repetition, no post/project lists.
+$1dimmed simulation. No nav repetition, no post/project lists.
 
 ### Simulation scaffold
 
-- Full strength on the homepage, dimmed (~15% opacity) on other non-blog pages, continuous across SPA navigation between them; never under `/blog`. A pause/play icon button is fixed bottom-right wherever it runs.
-- Entry `src/lib/simulation/simulation.js` (named so instead of `index.js`), dynamically imported in `onMount` of `src/routes/(site)/+layout.svelte`. Exports `start(canvas, { palette, reducedMotion })` → controller `{ paused, setPaused(bool), setPalette(palette), stop() }`, or `null` if no 2D context (plain background). Handles DPR (cap 2; 1 on low power), resize, 60fps (30 on coarse-pointer / ≤ 4-core devices), pausing when hidden/offscreen, reduced-motion still frame (no pause button then), remembered pause state (`localStorage` `simulation-paused`), and cleanup.
-- The sketch to replace is `src/lib/simulation/sketch.js`: `setup({ width, height, palette })` returns state (called at start and on every resize); `draw(ctx, { state, t, dt, width, height, palette })` draws a frame in CSS pixels. Currently a stub that clears the canvas. `palette` is the current flavor from `src/lib/theme/catppuccin.js` (`palette.lavender.hex`, `palette.base.rgb`) and updates on theme change.
+- Dimmed (faint cells, per-theme opacity) on every non-blog page, continuous across SPA navigation between them; never under `/blog`. A pause/play icon button is fixed bottom-right wherever it runs.
+- Entry `src/lib/simulation/simulation.js` (named so instead of `index.js`), dynamically imported in `onMount` of `src/lib/components/chrome/Background.svelte`. Exports `start(canvas, { palette, reducedMotion })` → controller `{ paused, setPaused(bool), setPalette(palette), stop() }`, or `null` if no 2D context (plain background). Handles DPR (cap 2; 1 on low power), resize, 60fps (30 on coarse-pointer / ≤ 4-core devices), pausing when hidden/offscreen, reduced-motion still frame (no pause button then), remembered pause state (`localStorage` `simulation-paused`), and cleanup.
+- The sketch to replace is `src/lib/simulation/sketch.js`: `setup({ width, height, palette })` returns state (called at start and on every resize); `draw(ctx, { state, t, dt, width, height, palette })` draws a frame in CSS pixels. Implements the Game of Life (see Background simulation); `spawn(state, { x, y })` handles clicks. `palette` is the current flavor from `src/lib/theme/catppuccin.js` (`palette.lavender.hex`, `palette.base.rgb`) and updates on theme change.
 - `verify` recognizes the simulation chunk by the string `simulation-paused` (Kit names chunks by hash) and fails if blog pages load it or if it is missing from the build.
 
 ### Blog design

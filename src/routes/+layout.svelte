@@ -1,7 +1,9 @@
 <script>
 	import '../app.css';
 	import { onMount } from 'svelte';
+	import { page } from '$app/state';
 	import regularLatin from '../fonts/FiraSans-Regular-latin.woff2?url';
+	import Background from '#lib/components/chrome/Background.svelte';
 	import Footer from '#lib/components/chrome/Footer.svelte';
 	import Header from '#lib/components/chrome/Header.svelte';
 	import { routeTransitions } from '#lib/motion/route-transitions.js';
@@ -38,3 +40,8 @@
 </main>
 
 <Footer />
+
+<!-- Never under /blog, so blog pages never load the simulation. -->
+{#if !/^\/blog(\/|$)/.test(page.url.pathname)}
+	<Background home={page.url.pathname === '/'} />
+{/if}

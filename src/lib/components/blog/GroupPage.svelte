@@ -2,6 +2,7 @@
 	import IconArrowLeft from '@tabler/icons-svelte-runes/icons/arrow-left';
 	import Head from '#lib/components/Head.svelte';
 	import PostSummary from './PostSummary.svelte';
+	import Tags from './Tags.svelte';
 	import Title from './Title.svelte';
 	import { plainTitle } from '#lib/blog/format.js';
 
@@ -15,6 +16,7 @@
 >
 
 <h1><Title text={group.title} /></h1>
+<Tags tags={group.tags} />
 
 <Content />
 

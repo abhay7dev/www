@@ -183,6 +183,30 @@ describe('time, tags, archive', () => {
 	});
 });
 
+describe('group tags', () => {
+	test("a group's own tags archive or pin it whatever its posts say", () => {
+		const { listing, archive } = build({
+			'live.svx': post('2026-01-09'),
+			'g/index.svx': { ...group, tags: ['r', 'archive'] },
+			'g/g1.svx': post('2026-01-01'),
+			'top/index.svx': { ...group, tags: ['pinned'] },
+			'top/t1.svx': post('2026-01-02')
+		});
+		expect(listing.map((e) => e.slug)).toEqual(['top', 'live']);
+		expect(archive.map((e) => [e.slug, e.tags])).toEqual([['g', ['r', 'archive']]]);
+	});
+
+	test('bad tags, and a pinned post in an archived group, fail the build', () => {
+		const tagged =
+			(tags, member = {}) =>
+			() =>
+				build({ 'g/index.svx': { ...group, tags }, 'g/a.svx': post('2026-01-01', member) });
+		expect(tagged('x')).toThrow('"tags"');
+		expect(tagged(['pinned', 'archive'])).toThrow('both');
+		expect(tagged(['archive'], { tags: ['pinned'] })).toThrow('pinned post');
+	});
+});
+
 describe('pinned', () => {
 	test('pinned posts and groups holding one go first; pinned and archive conflict', () => {
 		const pinned = { tags: ['pinned'] };

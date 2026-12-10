@@ -82,13 +82,19 @@
 		<li class="card" class:pinned={entry.pinned} style:--i={i}><PostSummary post={entry} /></li>
 	{:else}
 		<li class="card group-card" class:pinned={entry.pinned} style:--i={i}>
-			<details class="group" open>
+			<details class="group">
 				<summary onclick={onSummaryClick}>
 					<span class="entry-head">
 						<a href={entry.url}><Title text={entry.title} /></a>
 						<time datetime={entry.date}>{formatDate(entry.date)}</time>
 					</span>
 					<span class="description">{entry.description}</span>
+					{#if entry.tags.length}
+						<!-- Spans, not the Tags list: a <summary> may only hold inline content. -->
+						<span class="tags">
+							{#each entry.tags as tag (tag)}<span>#{tag}</span>{/each}
+						</span>
+					{/if}
 					<span class="group-toggle" aria-hidden="true">
 						<IconChevronDown size={18} stroke={1.75} />
 					</span>
@@ -111,7 +117,7 @@
 	{/each}
 </ul>
 
-<!-- Posts tagged "archive" (and groups made only of them), closed at the bottom. -->
+<!-- Posts and groups tagged "archive" (and groups made only of such posts), closed at the bottom. -->
 {#if data.archive.length}
 	<details class="archive">
 		<summary>Archive</summary>

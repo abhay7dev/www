@@ -1298,6 +1298,10 @@ blockquote.twitter-tweet {
 .article-header .tags {
 	margin-block-start: 1rem;
 }
+/* A group page: between its title and its posts. */
+h1 + .tags {
+	margin-block: 0 1.5rem;
+}
 .post-list .empty {
 	color: var(--text-muted);
 }

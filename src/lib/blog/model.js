@@ -21,7 +21,7 @@ const POST_FIELDS = new Set([
 	'tags',
 	'toc'
 ]);
-const GROUP_FIELDS = new Set(['title', 'description', 'reverse', 'toc']);
+const GROUP_FIELDS = new Set(['title', 'description', 'reverse', 'tags', 'toc']);
 
 export class ContentError extends Error {
 	name = 'ContentError';
@@ -75,6 +75,9 @@ export function parseTags(value = [], file) {
 	if (!Array.isArray(value)) fail(file, '"tags" must be a list');
 	const tags = value.map((tag) => requireLine(tag, file, 'tags'));
 	if (new Set(tags).size !== tags.length) fail(file, '"tags" has a duplicate');
+	if (tags.includes(ARCHIVE_TAG) && tags.includes(PINNED_TAG)) {
+		fail(file, `"tags" cannot have both "${ARCHIVE_TAG}" and "${PINNED_TAG}"`);
+	}
 	return tags;
 }
 
@@ -156,9 +159,6 @@ function validatePost({ source, slug, group }, meta, today) {
 	}
 
 	const tags = parseTags(meta.tags, source);
-	if (tags.includes(ARCHIVE_TAG) && tags.includes(PINNED_TAG)) {
-		fail(source, `"tags" cannot have both "${ARCHIVE_TAG}" and "${PINNED_TAG}"`);
-	}
 	return {
 		source,
 		slug,
@@ -205,9 +205,14 @@ export function buildIndex({ files, metadata, today, includeDrafts }) {
 		claim(name, source);
 		const reverse = meta.reverse ?? false;
 		if (typeof reverse !== 'boolean') fail(source, '"reverse" must be true or false');
+		const tags = parseTags(meta.tags, source);
 		const members = posts.filter((post) => post.group === name);
 		// A group with no visible posts (e.g. only drafts) is not published.
 		if (members.length === 0) continue;
+		// Pinned by its own tag, or as a whole when it holds a pinned post.
+		const pinned = tags.includes(PINNED_TAG) || members.some((post) => post.pinned);
+		const archivedByTag = tags.includes(ARCHIVE_TAG);
+		if (archivedByTag && pinned) fail(source, 'an archived group cannot hold a pinned post');
 		groups.push({
 			source,
 			name,
@@ -219,10 +224,10 @@ export function buildIndex({ files, metadata, today, includeDrafts }) {
 			time: members[0].time,
 			// Display order only: the group's date and previous/next links do not depend on it.
 			posts: reverse ? members.toReversed() : members,
-			// A group is archived once every one of its visible posts is.
-			archived: members.every((post) => post.archived),
-			// A group holding a pinned post is pinned as a whole.
-			pinned: members.some((post) => post.pinned)
+			tags,
+			// Archived by its own tag, or once every one of its visible posts is.
+			archived: archivedByTag || members.every((post) => post.archived),
+			pinned
 		});
 	}
 

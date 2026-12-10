@@ -21,7 +21,7 @@ const POST_FIELDS = new Set([
 	'tags',
 	'toc'
 ]);
-const GROUP_FIELDS = new Set(['title', 'description', 'toc']);
+const GROUP_FIELDS = new Set(['title', 'description', 'reverse', 'toc']);
 
 export class ContentError extends Error {
 	name = 'ContentError';
@@ -203,6 +203,8 @@ export function buildIndex({ files, metadata, today, includeDrafts }) {
 		checkFields(meta, GROUP_FIELDS, source);
 		checkSlug(name, source);
 		claim(name, source);
+		const reverse = meta.reverse ?? false;
+		if (typeof reverse !== 'boolean') fail(source, '"reverse" must be true or false');
 		const members = posts.filter((post) => post.group === name);
 		// A group with no visible posts (e.g. only drafts) is not published.
 		if (members.length === 0) continue;
@@ -215,7 +217,8 @@ export function buildIndex({ files, metadata, today, includeDrafts }) {
 			description: requireLine(meta.description, source, 'description'),
 			date: members[0].date,
 			time: members[0].time,
-			posts: members,
+			// Display order only: the group's date and previous/next links do not depend on it.
+			posts: reverse ? members.toReversed() : members,
 			// A group is archived once every one of its visible posts is.
 			archived: members.every((post) => post.archived),
 			// A group holding a pinned post is pinned as a whole.

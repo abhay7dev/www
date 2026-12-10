@@ -162,8 +162,8 @@ describe('space needle', () => {
 		expect(ctx.drawn.length).toBe(0); // gone
 	});
 
-	test('stands in the free space right of the content column, else behind it', () => {
-		const at = (width, right) => {
+	test('stands in the middle of the room beside the text, else behind it', () => {
+		const at = (width, left, rest = {}) => {
 			const state = setup({ width, height: 800 });
 			draw(fakeContext(), {
 				state,
@@ -172,7 +172,7 @@ describe('space needle', () => {
 				height: 800,
 				palette: flavors.mocha,
 				reducedMotion: true,
-				content: { left: 0, right }
+				room: { left, right: width, ...rest }
 			});
 			return state.rest;
 		};
@@ -183,5 +183,8 @@ describe('space needle', () => {
 		const tight = at(1280, 1100); // 180px free: too little
 		expect(tight.side).toBe(0);
 		expect(tight.x).toBe(640);
+		// The homepage: up to the picker, and from the header to the bottom of the window.
+		const home = at(1600, 944, { right: 1415, top: 64, bottom: 800 });
+		expect([home.x, home.y, home.scale]).toEqual([1179.5, 432, 640]);
 	});
 });

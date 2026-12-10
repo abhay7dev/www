@@ -1,0 +1,59 @@
+---
+title: Documentation Plan
+date: 2026-10-23
+description: "The audience, proposed documentation set, and schedule for the My Favorite Albums documentation."
+tags: [documentation, r]
+---
+
+# MyFavoriteAlbums
+
+## Summary
+
+This software is an R project created by Chris Holstrom in order to do various types of data analytics on a list of albums and his corresponding ratings. The major components of this include R code that does various different types of analytics on a provided .csv dataset. There is also a UI that has been deployed on a platform called shinyapps, allowing regular users to, on an online website, perform the data analytics defined by the R code. My document set will be targeted towards developers and regular analytics users. Developers will learn about the structure of the code, while regular users will learn how to navigate the deployed Web UI. For developers, the documentation will explain the current structure of the code, as well as how to extend the code, and links to R documentation explaining more advanced features. For users, it will simply display how to use the UI, and how to input different options for filtering, but not mention the R code at all.
+
+## Audience
+
+My two audiences are developers and general users. The developers are expected to have a little bit of experience in R, or at least having experience reading code. A developer would look to contribute to this project further, adding new features and capabilities, so they need an understanding of how everything is structured. For general users, they are expected to understand how tables and filtering tools work. Their goal is to use the filters to get specific data that they need, so they simply need to know how to navigate a webpage and click the buttons they need for their intended filters. A user would get screenshots of the webpage for their visuals, while a developer would have diagrams for their visuals.
+
+## Proposed Documentation Set
+
+(8 Sections for Developers, 6 for Users so far – 1 page per audience, with subsections for these different parts)
+
+### Conceptual for Developers
+
+- Goal of this project
+- How the backend is structured
+- Key concepts: what are the types of data analysis, what are the available options
+- How does R work and how do we use it here
+
+### Task Topics for Developers
+
+- Creating a new data analysis
+- Adding a new UI feature
+- How to add more filtering features
+- (will add more as I explore the code base)
+
+### Conceptual for Users
+
+- Goal of this project
+- How the UI is structured
+- Key Concepts: What can we do on the website, how do filters work
+
+### Task Topics for Users
+
+- How to access analytical feature &lt;x&gt;
+- How to apply a filter to these specific analytics
+- How to access the website
+
+## Schedule for Deliverables
+
+The drafts and deliverables for this document set will be completed according to the following schedule.
+
+| Date | Document |
+| --- | --- |
+| 10/23/2026 | Documentation Plan |
+| 10/28/2026 | Conceptual Overview |
+| 11/11/2026 | Task Documentation |
+| 11/11/2026 | Code Comments |
+| 12/02/2026 | Initial Publication |
+| 12/14/2026 | Edits, Final Doc Set |

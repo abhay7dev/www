@@ -1,0 +1,302 @@
+---
+title: Task Documentation
+date: 2026-11-13
+description: "Step-by-step guides for modifying, extending, deploying, and using the My Favorite Albums app."
+tags: [documentation, tutorial, r]
+---
+
+Notes: Once I convert these over to markdown, I expect the formatting to be nicer since the page breaks will not exist, along with code syntax highlighting and UI Element font changes. Images will not look as clunky. Definitions will be contained in the conceptual section of the documentation. I plan to add more instructions after getting feedback on the current structure of the instructions. By December 2, when the reference documentation is due, all this information + further guides I want to include will be available for viewing. Headings are currently 18 point font (will become `#` in md), and subheadings are 16 point font (will become `##`). In the conceptual overview, developers will be guided to the developer guide, and users will be guided to the user guide. Based on the steps I include here, my conceptual guide’s targeted audience can be more refined.
+
+# Developer Guides:
+
+## How to clone and modify the code
+
+1. If not already installed, install Git
+
+    - Visit [https://git-scm.com/install/](https://git-scm.com/install/)
+
+2. If not already installed, install R and RStudio
+
+    - See [https://cloud.r-project.org/](https://cloud.r-project.org/) and click on the installer for your operating system
+    - See [https://docs.posit.co/ide/user/download.html](https://docs.posit.co/ide/user/download.html) and click on the installer for your operating system
+    - **DISCLAIMER:** UI Elements may not completely follow screenshots seen in this documentation due to differences in version and/or platform.
+
+3. Open RStudio
+
+4. Click on **File -> New Project -> Version Control -> Git**
+
+5. Paste [https://github.com/UW-Example-Student/MyFavoriteAlbums.git](https://github.com/UW-Example-Student/MyFavoriteAlbums.git) into **Repository URL**. Choose your own project directory name and choose folder to clone the code into
+
+    ![RStudio's New Project Wizard on the Clone Git Repository step, with fields for the repository URL, project directory name, and parent folder](./task-documentation/clone-git-repository.png)
+
+6. Click **Create Project**.
+
+7. In your console, type the following, and then press enter
+
+    ```r
+    install.packages(c("shiny", "dplyr", "ggplot2", "plotly"))
+    ```
+
+    ![RStudio console with the install.packages command typed at the prompt](./task-documentation/install-packages.png)
+
+8. Open `app.R` from the file explorer
+
+    ![RStudio with app.R open in the editor and the project's files listed in the Files pane](./task-documentation/app-r-in-rstudio.png)
+
+9. Click **Run App** to see the app in action
+
+10. Open `app_server.R` from the file explorer.
+
+11. Modify line 9 to be the following
+
+    ```r
+    HTML("<br><h2>Welcome Tutorial!</h2><p>My Favorite Albums allows you to analayze lists of your favorite albums from multiple years.</p>")
+    ```
+
+12. Go back to `app.R` and click **Run App** once more. You will see the following!
+
+    ![The app's Home tab, now headed "Welcome Tutorial!", with the counts of albums and artists below](./task-documentation/welcome-tutorial.png)
+
+## How to add a new data analysis feature
+
+We will, in this example, count the albums in each year.
+
+1. Click **File -> New File -> R Script**.
+
+2. Paste the following code
+
+    ```r
+    albums_per_year <- function() {
+      as.data.frame(table(album_data$Year))
+    }
+    ```
+
+3. Save it as `albums_per_year.R` in the main folder.
+
+4. Open `app.R`.
+
+5. Add `source("albums_per_year.R")` under the other `source()` lines.
+
+6. Save the file
+
+7. Open `app_server.R`
+
+8. Add the following before the last closing brace (“`}`”)
+
+    ```r
+    output$year_count_table <- renderTable({
+      return(albums_per_year())
+    })
+    ```
+
+    ![app_server.R in RStudio with the year_count_table block added just above the final closing brace](./task-documentation/year-count-server.png)
+
+9. Open `app_ui.R`
+
+10. Between line 29 and 30 (after the `textOutput("total_albums"),` line), add a new line, then paste the following:
+
+    ```r
+    tableOutput("year_count_table"),
+    ```
+
+    ![app_ui.R in RStudio with the year_count_table output added on line 30, inside the Home tab panel](./task-documentation/year-count-ui.png)
+
+11. Save all files, and then re-run the app
+
+    ![The app's Home tab showing a table of the number of albums for each year from 1993 to 2025](./task-documentation/year-count-home.png)
+
+## How to add a new UI Tab to the webapp
+
+1. Open `app_ui.R`
+
+2. In the `tabsetPanel()` function call which contains many tabPanels, find the last tab “Vinyl”
+
+3. Add a comma right after its closing `)`
+
+4. Paste the following on a new line after the comma. If pasted in Home earlier, delete that:
+
+    ```r
+            tabPanel("My New Tab",
+                     htmlOutput("textNewTab"),
+                     tableOutput("year_count_table")) # if following along from the previous tutorial
+    ```
+
+5. Save the file
+
+6. Open `app_server.R`
+
+7. Add this before the last `}`
+
+    ```r
+    output$textNewTab <- renderUI({
+      HTML("<h2>My New Tab</h2><p>Hello!</p>")
+    })
+    ```
+
+8. Save the file
+
+9. Run `app.R` once more
+
+10. Navigate to “My New Tab”
+
+    ![The app's new tab, headed "My New Tab" with the text "Hello!" and the table of albums per year](./task-documentation/my-new-tab.png)
+
+## How to add a filtering feature to a data analysis tool
+
+This tutorial follows up on the previous 2 on adding a new data analysis feature and ui tab. Here, we add a year range filtering feature
+
+1. Open `albums_per_year.R`
+
+2. Delete everything in the file
+
+3. Paste the following code
+
+    ```r
+    albums_per_year <- function(start_year, end_year) {
+      filtered <- filter(album_data, Year >= start_year, Year <= end_year)
+      counts <- as.data.frame(table(filtered$Year))
+      colnames(counts) <- c("Year", "Number of Albums")
+      return(counts)
+    }
+    ```
+
+4. Save the file
+
+5. Open the file `app_ui.R`.
+
+6. Before the `tableOutput` for `year_count_table`, add the following:
+
+    ```r
+    sliderInput("count_rng", "Choose the Years", value = c(earliest_year, most_recent_year), min = earliest_year, max = most_recent_year, sep = "", step = 1),
+    ```
+
+    ![app_ui.R in RStudio with the sliderInput line added above the year_count_table output in the My New Tab panel](./task-documentation/year-slider-ui.png)
+
+7. Save the file
+
+8. Open `app_server.R`
+
+9. Navigate to the `output$year_count_table` line.
+
+10. Replace `albums_per_year()` to `albums_per_year(input$count_rng[1], input$count_rng[2])`
+
+    ![app_server.R with albums_per_year now called with the two ends of the year slider](./task-documentation/year-slider-server.png)
+
+11. Save the file
+
+12. Click **Run App**
+
+    ![My New Tab with a year slider set to 2001 through 2013 and a table of the number of albums in each of those years](./task-documentation/year-slider-result.png)
+
+## How to deploy on shinyapps.io
+
+- Refer to the official documentation: [https://docs.posit.co/shinyapps.io/guide/getting_started/](https://docs.posit.co/shinyapps.io/guide/getting_started/)
+
+## Using your own data with your own CSV file
+
+1. Open `data/album-rankings.csv`
+
+2. Remove everything including and after line 2
+
+3. Input data as per the following format
+
+    ```text
+    <release year>, <ranking in that year>,<Album Name>,<Artist Name>,<Rating out of 10>,<empty or a v if owned on vinyl>,<empty or EP if it is an EP>,<empty or Live if it is Live>
+    ```
+
+    Wrap any album or artist name that contains a comma in double quotes. For example: `"10,000 Maniacs"`
+
+    For the ranking, make sure to use ascending numbers, with #1 being the highest ranking. As one goes down the csv file, rows for albums in the same year should have their ranking decrease over time (so their ranking number being greater).
+
+    ![album-rankings.csv open in RStudio, showing rows for 2013 and 2014 ordered by ranking within each year](./task-documentation/album-rankings-csv.png)
+
+    The top of the file could look like this:
+
+    ```csv
+    Year,Ranking,Album,Artist,Rating,Vinyl,EP,Live
+    2024,1,My Album,My Artist,10,v,,
+    ```
+
+# User Guides:
+
+## How to access the “My Favorite Albums” Website:
+
+1. Navigate to [https://cholstro.shinyapps.io/shiny-music/](https://cholstro.shinyapps.io/shiny-music/) in your web browser of choice. After a couple seconds, it will load and look akin to the following
+
+    ![The My Favorite Albums home page, with a row of tabs and a welcome message listing 944 albums and 470 artists](./task-documentation/home.png)
+
+## How to use the Number One Albums analysis tool:
+
+1. Click on the “Number One Albums Tab”
+
+    You will see something akin to the following. This page contains Chris’ (the site’s author) favorite/number 1 album per year based on Album release date.
+
+    ![The Number One Albums tab, with a year slider above a table of one album and artist per year](./task-documentation/number-one-albums.png)
+
+2. If you want to filter to albums from specific years, drag the left and right sliders under the “Choose the Years” header to adjust the filtering. For example, to see number one albums from 2005 to 2017, select the following.
+
+    ![The Choose the Years slider with its handles at 2005 and 2017](./task-documentation/number-one-albums-slider.png)
+
+## How to use the Top Albums by Year analysis tool:
+
+1. Click on the “Top Albums by Year Tab”
+
+    You will see something akin to the following. This page allows you to see a list of Chris’ rated albums in a list ordered from highest rated to lowest rated for a specific year.
+
+    ![The Top Albums by Year tab, with a year drop-down menu set to 1993 and a Submit button](./task-documentation/top-albums-by-year.png)
+
+2. Click the arrow icon to open the drop-down menu and choose the year you want to look at.
+
+3. Click **Submit**. You will see a list of albums and their ranking based on Chris’ ratings of the albums
+
+    ![The ranked table of albums and artists for 2022, starting with Asphalt Meadows by Death Cab for Cutie](./task-documentation/top-albums-2022.png)
+
+## How to use the Artists’ Albums tool:
+
+1. Click on the “Artists’ Albums” tab
+
+    ![The Artists' Albums tab, with a drop-down menu of bands and artists and a Submit button](./task-documentation/artists-albums.png)
+
+2. Click on the drop-down menu and choose the band or artist to view.
+
+3. Click **Submit**. You will see all albums by the artist Chris has rated.
+
+    ![A table of 12 albums by The Decemberists with their years and ratings, and an average rating of 8.92](./task-documentation/artists-albums-decemberists.png)
+
+## How to use the Favorite Artists tool:
+
+1. Click on the “Favorite Artists” tab. You will see something akin to the following
+
+    ![The Favorite Artists tab, with a minimum number of albums drop-down menu, a checked "Exclude EPs and Live Albums" checkbox, and a Submit button](./task-documentation/favorite-artists.png)
+
+    (definitions of EP and Live Albums and Album will be in the updated conceptual)
+
+2. Click on the drop-down menu and choose the minimum number of albums that would need to be rated in order to be ranked.
+
+    1. If you do not want to Exclude EPs and Live Albums, uncheck the checkbox.
+
+3. Click the “Submit” button. You will see something akin to the following. The output sorts artists by average rating in descending order, and all of them have at least as many albums rated as selected in the drop-down menu.
+
+    ![A table of artists with their average ratings and number of albums, led by Elliott Smith at 9.29](./task-documentation/favorite-artists-results.png)
+
+## How to use the Artist Comparison tool:
+
+1. Click on the “Artist Comparison” tab. You will see something akin to the following. Two artists will be randomly selected. This tool presents a graph with both the first and second artists’ albums plotted, with the x axis being release date for the album and y axis being its rating out of ten. With this tool, one can compare ratings of two artists over time.
+
+    ![The Artist Comparison tab, with two artist drop-down menus above a graph of ratings by year that has one point for each artist](./task-documentation/artist-comparison.png)
+
+2. Click the drop-down menu under the “First band or artist” section. Here, you can select the first artist to analyze.
+
+3. Click the drop-down menu under the “Second band or artist” section. Here, you can select the second artist to analyze. You will see a comparison of the first and second artists, with their albums and corresponding ratings plotted over their release years.
+
+    ![Line graph comparing album ratings for The Decemberists and Mason Jennings from 1998 to 2025](./task-documentation/artist-comparison-results.png)
+
+## How to use the Vinyl tool:
+
+1. Click on the “Vinyl” tab. You will see something akin to the following. This tool allows one to see Chris’ “Top-Rated Albums Not Owned on Vinyl”
+
+2. Click the drop-down menu to select the minimum rating for the albums to display.
+
+3. Click “Submit”. Following this, one will see all the albums Chris rates at the minimum rating or above
+
+    ![The Vinyl tab set to "8 and higher", listing albums, artists, and ratings](./task-documentation/vinyl.png)

@@ -10,6 +10,9 @@ const escape = (text) =>
 
 const isRelative = (url) => !/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(url);
 
+// The article column's width. Without it, 1x screens get the half-size file stretched to fit.
+const SIZES = 'min(44rem, 100vw)';
+
 /**
  * Markdown images:
  * - every image needs alt text (build error otherwise);
@@ -36,7 +39,7 @@ export default function remarkImages() {
 			const alt = escape(node.alt);
 			const img = node.url.endsWith('.svg')
 				? `<img src={${id}} alt="${alt}" loading="${loading}" />`
-				: `<enhanced:img src="${escape(node.url)}" alt="${alt}" loading="${loading}" data-zoom-src={${id}} />`;
+				: `<enhanced:img src="${escape(node.url)}" alt="${alt}" loading="${loading}" sizes="${SIZES}" data-zoom-src={${id}} />`;
 			const caption = node.title ? `<figcaption>${escape(node.title)}</figcaption>` : '';
 
 			node.type = 'html';

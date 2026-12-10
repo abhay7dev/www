@@ -1,0 +1,63 @@
+---
+title: Reference Documentation
+date: 2026-12-04
+description: "Common terms, a developer reference, and a user FAQ for the My Favorite Albums app."
+tags: [documentation, r]
+---
+
+# Common Reference
+
+(This file will include common terms/definitions and will be “included” by the developer and user references)
+
+## Terms used throughout the App
+
+- Album – A collection of songs released by a particular artist. Multiple songs can come from a single album.
+- EP – Stands for “Extended Play” – A music release that has more songs than a Single release, but not as much as a complete album. These typically contain 3-6 songs.
+- Single – A single or small set of songs released by an artist. Typically used in promotion of an Album
+- Live – A song or album containing recordings directly from a live performance.
+- Vinyl – A physical disk that stores sound via grooves etched into the disc. A record player spins the disk and uses a needle to read and playback the information in the disk.
+- LP – Stands for “Long Play” – A type of Vinyl Format meant for holding sound for Albums, hence the term Long Play. Most Albums are LPs.
+
+# Developer Reference
+
+## What is `https://www.shinyapps.io/`?
+
+This is a [platform](https://www.shinyapps.io/) that allows for people to deploy their R apps on the internet. The current My Favorite Albums app by Chris Holstrom is currently hosted on this platform. See its documentation: [https://docs.posit.co/shinyapps.io/guide/](https://docs.posit.co/shinyapps.io/guide/)
+
+> [!CAUTION]
+> As of 2026, all ShinyApps Applications will be moved to the new Posit Cloud, and ShinyApps will be sunsetted.
+
+## What do the different files currently do?
+
+- `data/album-rankings.csv` - Holds the data we are analyzing (the album rankings)
+- `rsconnect/shinyapps.io/cholstro/shiny-music.dcf` - Holds information and configuration required for deploying to the shinyapps platform. If deploying on your own, you must reconfigure the folder name and `.dcf` file
+- `albums_by_band.R` -
+- `albums_by_year.R` -
+- `app.R` - Load shiny, dplyr, ggplot2 and plotly (libraries for data analysis and deployment). Includes all other R files and launches the app
+- `app_server.R` - Server function that connects the user inputs to the functions which conduct actual data analysis. Renders tables and plots.
+- `app_ui.R` - Reads the csv file into memory, then builds the dropdown, slider values, and UI tabs.
+- `compare_bands.R` - `band_album_comparison_chart()` draws a line chart comparing two bands’ albums by year
+- `fav_bands.R` - `favorite_bands()` returns up to the top 15 artists by average rating who have at least N ranked albums. Can exclude EPs and Live Albums
+- `home.R` - Functions for the home tab
+- `number_one_albums.R` - `number_one_album()` returns #1 album in each year for chosen year range
+- `vinyl.R` - `missing_vinyl()` lists albums at or above the provided rating threshold that are not currently owned on vinyl.
+
+# User Reference (FAQ)
+
+## How to access the My Favorite Albums app?
+
+Visit [https://cholstro.shinyapps.io/shiny-music/](https://cholstro.shinyapps.io/shiny-music/)
+
+## How to do “X” in the My Favorite Albums app?
+
+All functionality and how-to’s for the app is located in the User Guides Article (Will add link to it from here on deployment).
+
+## How to see statistics on your own favorite albums?
+
+See the developer guide on adding your own CSV file (Add link)
+
+## How to handle error “Disconnected from Server”
+
+You may have been away from the page for an extended period of time. You can click the blue “Reload” button to refresh the page and reconnect to the server.
+
+![Dark notice reading "Disconnected from the server." with a blue Reload link below it](./reference-documentation/disconnected-from-server.png)

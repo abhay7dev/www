@@ -34,6 +34,23 @@ describe('listing order', () => {
 		expect(listing[1].posts[0].url).toBe('/blog/graphics/newest');
 	});
 
+	test('a group with `reverse` lists oldest first but keeps its date and place', () => {
+		const files = {
+			'a.svx': post('2026-11-10'),
+			'g/index.svx': { ...group, reverse: true },
+			'g/new.svx': post('2026-11-12'),
+			'g/old.svx': post('2026-11-08')
+		};
+		const { listing, posts } = build(files);
+		expect(listing.map((e) => e.slug)).toEqual(['g', 'a']);
+		expect(listing[0].date).toBe('2026-11-12');
+		expect(listing[0].posts.map((p) => p.slug)).toEqual(['old', 'new']);
+		expect(posts.filter((p) => p.group).map((p) => p.slug)).toEqual(['new', 'old']); // for prev/next
+		expect(() => build({ ...files, 'g/index.svx': { ...group, reverse: 'yes' } })).toThrow(
+			'reverse'
+		);
+	});
+
 	test('equal dates fall back to slug order', () => {
 		const { listing } = build({ 'b.svx': post('2026-01-01'), 'a.svx': post('2026-01-01') });
 		expect(listing.map((e) => e.slug)).toEqual(['a', 'b']);

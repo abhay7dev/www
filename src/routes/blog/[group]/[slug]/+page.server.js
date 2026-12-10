@@ -13,13 +13,15 @@ export function load({ params }) {
 	const post = index.posts.find((p) => p.group === params.group && p.slug === params.slug);
 	if (!post) error(404, 'Not found');
 	const group = index.groups.find((g) => g.name === post.group);
-	const i = group.posts.indexOf(post); // newest first
+	// index.posts is always newest first; group.posts may be reversed for display.
+	const members = index.posts.filter((p) => p.group === post.group);
+	const i = members.indexOf(post);
 	return {
 		kind: 'post',
 		post,
 		source: post.source,
 		back: { title: group.title, url: group.url },
-		prev: link(group.posts[i + 1]),
-		next: link(group.posts[i - 1])
+		prev: link(members[i + 1]),
+		next: link(members[i - 1])
 	};
 }

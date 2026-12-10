@@ -37,7 +37,7 @@ describe('images', () => {
 	test('a standalone relative image becomes a linked, captioned enhanced:img figure', async () => {
 		const { code, data } = await md('![Alt "text"](./post/fig.png "A caption")\n');
 		expect(code).toContain(
-			'<figure><a class="zoomable" href={__image0}><enhanced:img src="./post/fig.png" alt="Alt &quot;text&quot;" loading="eager" data-zoom-src={__image0} /></a><figcaption>A caption</figcaption></figure>'
+			'<figure><a class="zoomable" href={__image0}><enhanced:img src="./post/fig.png" alt="Alt &quot;text&quot;" loading="eager" sizes="min(44rem, 100vw)" data-zoom-src={__image0} /></a><figcaption>A caption</figcaption></figure>'
 		);
 		expect(data.imports).toEqual(['import __image0 from "./post/fig.png?url";']);
 	});

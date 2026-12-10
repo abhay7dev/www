@@ -15,9 +15,9 @@
 // being typed in. A resize keeps the progress. Leaving for a page without the simulation (the
 // blog) plays it backwards, top down; coming back midway builds up again from there.
 //
-// Beside the page, it stands in the free space right of the content column (`content` from the
-// runner), sized to fit with a gap; without room it is centered behind the text, fainter. It
-// slides when the column changes (e.g. the wider Projects page).
+// Beside the page, it stands in the middle of the open area right of the text (`room` from the
+// runner), as large as fits with a gap; without room it is centered behind the text, fainter. It
+// slides when that area changes between pages.
 //
 // It turns on its own; a click flicks it faster. In full screen it can be dragged (turn and tilt,
 // with momentum) or turned with the arrow keys. ../runner.js owns the canvas, timing, and events;
@@ -53,7 +53,7 @@ const ALPHA = {
 	behind: { dark: 0.16, light: 0.5 },
 	full: 0.95
 };
-const GAP = 48; // px kept clear between the content column and the tower
+const GAP = 48; // px kept clear around the tower
 const HALF_WIDTH = 0.17; // the tower's half-width in model units (the roof's rim, plus a little)
 const MIN_SCALE = 0.45; // × height: smaller than this beside the text, it goes behind it instead
 const SLIDE = 4; // per second: how fast the resting spot follows a change in the page
@@ -237,7 +237,7 @@ export function setup({ width, height, prev }) {
 		lastTime: 0,
 		flight: prev?.flight ?? 0, // 0 beside the page … 1 full screen
 		build: prev?.build ?? -BUILD_HOLD / BUILD, // below 0: still holding; 1: built
-		rest: prev?.rest // { x, scale, side } of the resting spot, eased; set on the first frame
+		rest: prev?.rest // { x, y, scale, side } of the resting spot, eased; set on the first frame
 	};
 }
 
@@ -318,25 +318,33 @@ export function draw(ctx, options) {
 	depth.fill(Infinity);
 	part.fill(-1);
 
-	// Resting spot: centered in the free space right of the content column, scaled to fit with
-	// GAP on either side; too small there, it goes behind the text instead. It eases toward the
-	// spot, so a change in the page slides it.
-	const free = width - (options.content?.right ?? width * 0.6);
-	const fit = Math.min(height * 0.72, (free - 2 * GAP) / (2 * HALF_WIDTH));
-	const beside = fit >= height * MIN_SCALE;
-	const target = beside
-		? { x: width - free / 2, scale: fit, side: 1 }
-		: { x: width / 2, scale: Math.min(height * 0.72, width * 1.8), side: 0 };
-	state.rest ??= target;
+	// Resting spot: centered in the room beside the text, scaled to fit with GAP around it; too
+	// small there, it goes behind the text instead. It eases toward the spot, so a change in the
+	// page slides it; before anything is built it is simply put there.
+	const room = options.room ?? { left: width * 0.6, right: width };
+	const tall = room.bottom ? room.bottom - room.top - 2 * GAP : height * 0.72;
+	const fit = Math.min(tall, (room.right - room.left - 2 * GAP) / (2 * HALF_WIDTH));
+	const target =
+		fit >= height * MIN_SCALE
+			? {
+					x: (room.left + room.right) / 2,
+					y: room.bottom ? (room.top + room.bottom) / 2 : height / 2,
+					scale: fit,
+					side: 1
+				}
+			: { x: width / 2, y: height / 2, scale: Math.min(height * 0.72, width * 1.8), side: 0 };
+	if (!state.rest || state.build <= 0) state.rest = { ...target };
 	const follow = reducedMotion ? 1 : Math.min(1, dt * SLIDE);
-	for (const k of ['x', 'scale', 'side']) state.rest[k] += (target[k] - state.rest[k]) * follow;
+	for (const k in target) state.rest[k] += (target[k] - state.rest[k]) * follow;
 	const settled =
-		Math.abs(target.x - state.rest.x) < 0.5 && Math.abs(target.side - state.rest.side) < 0.01;
+		Math.hypot(target.x - state.rest.x, target.y - state.rest.y) < 0.5 &&
+		Math.abs(target.scale - state.rest.scale) < 0.5 &&
+		Math.abs(target.side - state.rest.side) < 0.01;
 
 	// Between the resting spot and full screen, x eases out while y dips and returns, so the path
 	// curves; the camera also comes closer (bigger, stronger perspective) and lower midway.
 	const cx = lerp(state.rest.x, width / 2, 1 - (1 - f) ** 3);
-	const cy = height * (0.5 + 0.1 * arc);
+	const cy = lerp(state.rest.y, height / 2, ease) + height * 0.1 * arc;
 	const fullScale = Math.min(height * 0.8, width * 1.8);
 	const scale = lerp(state.rest.scale, fullScale, ease) * (1 + 0.35 * arc);
 	const camera = DISTANCE - 1.5 * arc;

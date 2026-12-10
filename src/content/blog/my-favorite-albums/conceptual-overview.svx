@@ -1,0 +1,52 @@
+---
+title: Conceptual Overview
+date: 2026-11-10
+description: "What the My Favorite Albums app is and how it works, for developers and for users."
+tags: [documentation, r]
+---
+
+# Developers:
+
+## Title: What is the My Favorite Albums App & How it Works
+
+My Favorite Albums is an application created by Chris Holstrom that provides a user interface to perform various sorts of data analytics on a list of albums he has listened to and his personal ratings. This web application helps organize music into tables and charts, allowing for you to easily identify favorite artists, compare album ratings, and examine music preferences across different years.
+
+Throughout this article, you will be given a brief overview on the Web Application along with more in-depth descriptions regarding the backend and deployment. To learn more about the actual application itself and how to interact with it, refer to the User’s guide. In order to get the most out of this guide, we expect you to have a background in interpreting and understanding programming languages, and specifically R. Understanding the language, or having an understanding of other languages and how they work, would allow for you to get the most out of this guide. Having data analytics experience and a minimal understanding of the concept is also vital, as we will not be teaching how to read a graph or the meaning of different interpretations of data. Having an understanding of client/server architecture is also helpful. Navigation of a git repository allows for one to follow along with different files and where they are located.
+
+The code will be available at this URL: [https://github.com/UW-Example-Student/MyFavoriteAlbums](https://github.com/UW-Example-Student/MyFavoriteAlbums)
+
+The application is written in the R programming language, with various libraries installed to aid in the data analytics process. R Shiny is a framework that is used to allow for a developer to make interactive R applications on the web. User interface elements such as dropdowns and sliders can easily be created within R, and then they can be connected to various different functionalities within the app. The actual code is structured to be as modular as possible.
+
+- `app.R` – Main entry point for the app, importing libraries and other scripts
+- `app_ui.R` – Define the user interface elements for the application
+- `app_server.R` – Connect the user inputs to analytical functions which operate on the input
+- `<Various different Analytics Files>.R` – A collection of data analytics scripts which actually analyze the underlying dataset.
+
+The actual dataset exists in a csv file called `album-rankings.csv` in the `data` directory. The data set currently contains 8 columns, including the year of an album, ranking, album name, the artist, the rating, whether the vinyl is owned, whether the album is an EP, and whether it has been viewed live. The R application loads this information into memory, and then the analytical files (the other R files) use the data to identify highly rated albums, calculate average artist ratings, count albums, and compare artists across multiple years. Because of the hardcoding of the csv file in the backend, there is currently no way for a user to upload their own file for analysis.
+
+In order to develop for this project, you are at the liberty to choose a method if you have some predefined preference for how you develop R projects. The recommended way is to use RStudio with the R language. RStudio is an IDE that allows for developers to run and debug R code. Beyond the aforementioned `shiny` library, you will also be interacting with the `dplyr`, `ggplot2`, and `plotly` libraries, which provide data analytics tools and visualization tools.
+
+This platform is meant simply for analysis of a predefined set of albums. This application doesn’t support album streaming, discovery, or any other music features. The purpose of this web app is to perform these specific instances of data analysis at a small scale. After reading this guide, we hope that you are able to extend the capabilities of this application, adding new analytics features and web app features to improve the user experience.
+
+# Users:
+
+## Title: What is the My Favorite Albums App
+
+My Favorite Albums is an application created by Chris Holstrom that provides a user interface to perform various sorts of data analytics on a list of albums he has listened to and his personal ratings. This web application helps organize music into tables and charts, allowing for you to easily identify favorite artists, compare album ratings, and examine music preferences across different years. (Same as the developer intro)
+
+You are a person looking to learn about Holstrom’s music preferences with the ability to interpret graphs and access websites on the internet. By having the pre-requisite technology, along with the interest in learning more about Holstrom, you are well-prepared to use this application. If you are a music enthusiast, you are also in the right place. You do not need programming or data analytic programming experience, just the ability to interpret graphs.
+
+The software is able to perform a pre-defined set of analytics on Holstrom’s prepared set of data. The actions include showing you some numbers on the entire dataset, getting number one albums for a range of years, getting a ranking of all albums in a year, getting the ratings for albums by a specific artist, getting his favorite artists, comparing different artist ratings, and his top-rated albums not owned on a Vinyl.
+
+The software uses dropdown menus, year-range sliders, checkboxes, and Submit buttons to collect user selections. Different tabs provide different controls depending on the type of analysis available.
+
+In order to use the website to the best of your ability, there are a few details you should be aware of, as they help you understand the structure of the analytics.
+
+- An Album Ranking is a ranking of an album relative to other albums in a specific year
+- An Album Rating is a numerical evaluation of an album out of 10, with higher numbers being better.
+  - Albums can receive the same rating, but have different rankings depending on the year they are released
+- An Album Not Owned on Vinyl is an album that is not physically owned on a Vinyl CD by Holstrom.
+
+MyFavoriteAlbums currently does not allow for analytics on custom data sets (such as your own ratings of albums). A developer could potentially add that feature in the future, but that does not exist as of now. To reiterate, these data points and results reflect Holstrom’s own opinion of music. He does not attempt to make objective conclusions of music as a whole.
+
+The Website is accessible at this URL: [https://cholstro.shinyapps.io/shiny-music](https://cholstro.shinyapps.io/shiny-music)

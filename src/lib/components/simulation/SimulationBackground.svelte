@@ -47,26 +47,43 @@
 			onLeft: () => onleft()
 		});
 		if (!simulation) return onleft(); // no canvas: nothing to play
-		simulation.setContent(content);
+		simulation.setRoom(room);
 		simulation.setLeaving(away);
 		paused = simulation.paused; // starts paused under reduced motion; the reader can play it
 		simulation.setFull(full);
 	}
 
-	// The page's content column ({ left, right } px), so a sketch can stand clear of the text. Its
-	// width changes with the window and between pages (Projects is wider), which resizes <main>.
-	let content = null;
+	// The open area beside the page's text ({ left, right, top?, bottom? } px), so a sketch can stand
+	// clear of it. Usually everything right of the content column. The homepage's text is narrower
+	// than its column and the picker fills the corner, so there it is the area between those two,
+	// from the header down.
+	let room = null;
 	function measure() {
 		const main = document.getElementById('main');
-		if (!main) return;
-		const { left, right } = main.getBoundingClientRect();
-		const style = getComputedStyle(main);
-		content = {
-			left: left + parseFloat(style.paddingLeft),
-			right: right - parseFloat(style.paddingRight)
-		};
-		simulation?.setContent(content);
+		if (!main || full || destroyed) return; // full screen hides the picker: keep the last room
+		const { clientWidth, clientHeight } = document.documentElement;
+		const hero = home && main.querySelector('.hero');
+		if (hero) {
+			const texts = [...hero.children, document.querySelector('.site-footer').lastElementChild];
+			room = {
+				// scrollWidth: the name's box is still growing while it types in.
+				left: Math.max(...texts.map((el) => el.getBoundingClientRect().left + el.scrollWidth)),
+				right: document.querySelector('.picker')?.getBoundingClientRect().left ?? clientWidth,
+				top: document.querySelector('.site-header').offsetHeight,
+				bottom: clientHeight
+			};
+		} else {
+			const padding = parseFloat(getComputedStyle(main).paddingRight);
+			room = { left: main.getBoundingClientRect().right - padding, right: clientWidth };
+		}
+		simulation?.setRoom(room);
 	}
+
+	// Once the page and the picker have rendered.
+	$effect(() => {
+		void [home, full, simulation];
+		tick().then(measure);
+	});
 
 	$effect(() => {
 		if (away && !simulation) onleft(); // not started yet (or no canvas): nothing to play
@@ -75,9 +92,11 @@
 
 	onMount(() => {
 		const stopTheme = onThemeChange(() => simulation?.setPalette(currentPalette()));
-		measure();
+		// <main> changes width between pages (Projects is wider); a wider window only moves it.
 		const mainResize = new ResizeObserver(measure);
 		mainResize.observe(document.getElementById('main'));
+		addEventListener('resize', measure);
+		document.fonts.ready.then(measure);
 		import('#lib/simulation/runner.js').then((module) => {
 			if (destroyed) return;
 			start = module.start;
@@ -104,6 +123,7 @@
 			destroyed = true;
 			stopTheme();
 			mainResize.disconnect();
+			removeEventListener('resize', measure);
 			simulation?.stop();
 			removeEventListener('keydown', onkeydown, { capture: true });
 			document.documentElement.classList.remove('simulation-only');

@@ -31,7 +31,7 @@ Requires Bun ≥ 1.4.4 (production builds use exactly 1.4.4).
 
 - **Page:** `src/routes/(site)/<name>/+page.svelte` (the background simulation runs behind every page outside `/blog`). Add it to `nav`/`pages` in `src/lib/site.js`.
 - **Article:** `src/content/blog/<slug>.svx` with frontmatter `title`, `date` (`YYYY-MM-DD`), `description` (one line), optional `updated`, `draft`, `redirect_from`.
-- **Group:** `src/content/blog/<group>/index.svx` (`title`, `description`; body is the group page) plus posts in that folder. One level only.
+- **Group:** `src/content/blog/<group>/index.svx` (`title`, `description`, optional `reverse: true` to list its posts oldest first; body is the group page) plus posts in that folder. One level only.
 - **Article images:** a folder named like the post, next to it (`<slug>/fig.png`), referenced as `![alt](./<slug>/fig.png "optional caption")`.
 - **Components for articles:** `src/lib/components/content/` (`Callout`, `Tabs`/`Tab`, `YouTube`, `Tweet`, `Interactive`); import them in the article's `<script>`.
 - **Site-wide static files:** `static/` (copied as-is, never processed).

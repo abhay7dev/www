@@ -60,12 +60,12 @@ export function start(canvas, { sketch, palette, reducedMotion, delay = 0, onLef
 	let t = 0; // seconds of running time
 	let full = false; // the full-screen simulation: drawn at full strength, and it gets keys
 	let leaving = false; // playing its exit (the page is going where the simulation never runs)
-	let content = null; // { left, right } of the page's content column, in CSS px
+	let room = null; // { left, right, top?, bottom? }: the open area beside the text, in CSS px
 
 	let fading = 0; // rAF id of a fade-only animation while not running
 	const frame = (dt, advance = true) => {
 		const options = { state, t, dt, width, height, palette, advance, full, reducedMotion };
-		const unfinished = draw(ctx, { ...options, leaving, content });
+		const unfinished = draw(ctx, { ...options, leaving, room });
 		if (leaving && !unfinished) {
 			leaving = false; // gone: report it once
 			onLeft?.();
@@ -236,9 +236,9 @@ export function start(canvas, { sketch, palette, reducedMotion, delay = 0, onLef
 			leaving = value;
 			if (!raf) play();
 		},
-		/** Where the page's content column is ({ left, right } px), so a sketch can keep clear. */
-		setContent(value) {
-			content = value;
+		/** The open area beside the page's text ({ left, right, top?, bottom? } px). */
+		setRoom(value) {
+			room = value;
 			if (!raf) play();
 		},
 		/** Enters (true) or leaves (false) full screen; the sketch sees it as `full` in draw. */

@@ -11,15 +11,16 @@
 const CELL = 8; // CSS pixels per cell, including a 1px gap
 const GENERATION = 0.16; // seconds per generation
 const SEED_DENSITY = 0.12;
-// Cell opacity per theme: ordinary cells are a faint tint that keeps text legible; a freshly
-// clicked cell is bright. Latte's light background needs much more opacity to show the same.
+// Cell opacity per theme: ordinary cells are a faint tint that keeps text legible (the board
+// fills the page, under the text, so it stays very dim); a freshly clicked cell is bright. Latte's light background needs much more opacity to show the same.
 // `full` is the full-screen simulation, with no text to keep legible.
 const ALPHA = {
-	dark: { base: 0.045, spark: 0.55 },
-	light: { base: 0.16, spark: 0.75 },
+	dark: { base: 0.03, spark: 0.55 },
+	light: { base: 0.1, spark: 0.75 },
 	full: { dark: { base: 0.5, spark: 0.95 }, light: { base: 0.6, spark: 1 } }
 };
 const FADE_IN = 3; // glow per second
+const FULLNESS_FADE = 0.5; // seconds to brighten into (or dim out of) full screen
 const FADE_OUT = 2.2;
 const SPARK_FADE = 2.5; // seconds for a click's green to fade back to Lavender
 const LEVELS = 6; // ordinary cells are drawn in this many alpha steps, one fill per step
@@ -178,6 +179,7 @@ export function setup({ width, height, prev }) {
 		spark,
 		sparkLeft: prev?.sparkLeft ?? 0, // seconds until every spark has faded; 0 skips spark work
 		single: prev?.single ?? false, // full-screen brush: one cell instead of a random pattern
+		fullness: prev?.fullness ?? 0, // 0 faint tint … 1 full strength, eased on the switch
 		next: new Uint8Array(cols * rows),
 		clock: 0,
 		generation: 0
@@ -213,7 +215,8 @@ const mixRgb = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t
  * clicked pattern while paused); with dt = 0 the board is drawn as is (reduced motion).
  * @param {CanvasRenderingContext2D} ctx
  */
-export function draw(ctx, { state, dt, width, height, palette, advance = true, full = false }) {
+export function draw(ctx, options) {
+	const { state, dt, width, height, palette, advance = true, full = false } = options;
 	const { cols, rows, glow } = state;
 
 	if (advance) state.clock += dt;
@@ -252,7 +255,14 @@ export function draw(ctx, { state, dt, width, height, palette, advance = true, f
 
 	// The palette switches with the theme (inside the theme toggle's reveal); so does the opacity.
 	const flavor = palette.base.rgb[0] > 128 ? 'light' : 'dark';
-	const alpha = full ? ALPHA.full[flavor] : ALPHA[flavor];
+	// Entering or leaving full screen, the cells brighten or dim over FULLNESS_FADE seconds.
+	const fade = options.reducedMotion ? 1 : dt / FULLNESS_FADE;
+	state.fullness += Math.max(-fade, Math.min(fade, +full - state.fullness));
+	const [dim, bright] = [ALPHA[flavor], ALPHA.full[flavor]];
+	const alpha = {
+		base: dim.base + (bright.base - dim.base) * state.fullness,
+		spark: dim.spark + (bright.spark - dim.spark) * state.fullness
+	};
 	ctx.clearRect(0, 0, width, height);
 	ctx.fillStyle = palette.lavender.hex;
 	for (const [level, indices] of buckets.entries()) {

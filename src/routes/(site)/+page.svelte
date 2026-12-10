@@ -36,6 +36,12 @@
 	:global(main:has(> .hero)) {
 		display: grid;
 	}
+	/* Phones: the footer wraps to the right edge, under the simulation picker; lift it clear. */
+	@media (max-width: 40rem) {
+		:global(main:has(> .hero) + .site-footer) {
+			padding-bottom: 10.5rem;
+		}
+	}
 	.hero {
 		display: grid;
 		align-content: center;

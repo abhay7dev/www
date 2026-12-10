@@ -610,6 +610,16 @@ main.loading::before {
 	visibility: hidden;
 }
 
+/* A full-screen simulation that can be dragged (runner.js): a grab cursor, and touch drags turn
+   the model instead of panning or zooming the page. */
+:root.simulation-draggable {
+	cursor: grab;
+	touch-action: none;
+}
+:root.simulation-dragging {
+	cursor: grabbing;
+}
+
 /* Projects use the wide column for their grid. */
 main:has(> .project-grid) {
 	max-width: calc(var(--wide) + 2 * var(--gutter));

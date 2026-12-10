@@ -13,6 +13,12 @@
 	let { children } = $props();
 	let main;
 
+	const onBlog = $derived(/^\/blog(\/|$)/.test(page.url.pathname));
+	let lingering = $state(false); // mounted, and stays so on entering /blog until its exit ends
+	$effect(() => {
+		if (!onBlog) lingering = true;
+	});
+
 	routeTransitions(() => main);
 	navigationShortcuts();
 	externalLinksInNewTab();
@@ -33,7 +39,13 @@
 
 <Footer />
 
-<!-- Never under /blog, so blog pages never load the simulation. -->
-{#if !/^\/blog(\/|$)/.test(page.url.pathname)}
-	<SimulationBackground home={page.url.pathname === '/'} />
+<!-- A page that starts under /blog never mounts the background, so it never loads the simulation.
+	Navigating into /blog keeps it until its exit has played (e.g. the Space Needle taking itself
+	down), then removes it; coming back out before then lets it build back up. -->
+{#if !onBlog || lingering}
+	<SimulationBackground
+		home={page.url.pathname === '/'}
+		away={onBlog}
+		onleft={() => (lingering = false)}
+	/>
 {/if}

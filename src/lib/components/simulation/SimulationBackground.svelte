@@ -13,7 +13,9 @@
 	import SimulationControls from './SimulationControls.svelte';
 
 	// home: the homepage, whose first load fades the background up after the name types in.
-	let { home = false } = $props();
+	// away: the page is one the simulation never runs on (the blog): play the exit, then call
+	// onleft so the layout removes this component. Back before that, the entrance plays again.
+	let { home = false, away = false, onleft = () => {} } = $props();
 	let canvas;
 	const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 	let simulation = $state(null); // the runner's controller
@@ -32,15 +34,50 @@
 		const [sketch, panelModule] = await Promise.all([entry.load(), entry.panel?.()]);
 		if (destroyed || chosen !== entry.id) return;
 		Panel = panelModule?.default ?? null;
+		// The homepage's first load fades the background in after the name types out (1.1s, see the
+		// style below): hold the clock until then so an entrance (the Space Needle building) is seen.
+		const firstHome = home && !document.documentElement.classList.contains('navigated');
+		const delay = firstHome && !simulation ? 1000 : 0;
 		simulation?.stop();
-		simulation = start(canvas, { sketch, palette: currentPalette(), reducedMotion: reduced() });
-		if (!simulation) return;
+		simulation = start(canvas, {
+			sketch,
+			palette: currentPalette(),
+			reducedMotion: reduced(),
+			delay,
+			onLeft: () => onleft()
+		});
+		if (!simulation) return onleft(); // no canvas: nothing to play
+		simulation.setContent(content);
+		simulation.setLeaving(away);
 		paused = simulation.paused; // starts paused under reduced motion; the reader can play it
 		simulation.setFull(full);
 	}
 
+	// The page's content column ({ left, right } px), so a sketch can stand clear of the text. Its
+	// width changes with the window and between pages (Projects is wider), which resizes <main>.
+	let content = null;
+	function measure() {
+		const main = document.getElementById('main');
+		if (!main) return;
+		const { left, right } = main.getBoundingClientRect();
+		const style = getComputedStyle(main);
+		content = {
+			left: left + parseFloat(style.paddingLeft),
+			right: right - parseFloat(style.paddingRight)
+		};
+		simulation?.setContent(content);
+	}
+
+	$effect(() => {
+		if (away && !simulation) onleft(); // not started yet (or no canvas): nothing to play
+		simulation?.setLeaving(away);
+	});
+
 	onMount(() => {
 		const stopTheme = onThemeChange(() => simulation?.setPalette(currentPalette()));
+		measure();
+		const mainResize = new ResizeObserver(measure);
+		mainResize.observe(document.getElementById('main'));
 		import('#lib/simulation/runner.js').then((module) => {
 			if (destroyed) return;
 			start = module.start;
@@ -66,6 +103,7 @@
 		return () => {
 			destroyed = true;
 			stopTheme();
+			mainResize.disconnect();
 			simulation?.stop();
 			removeEventListener('keydown', onkeydown, { capture: true });
 			document.documentElement.classList.remove('simulation-only');
@@ -93,7 +131,13 @@
 			await tick();
 		};
 		if (!animate || !document.startViewTransition || reduced()) return apply();
-		document.startViewTransition(apply); // the page cross-fades away / back
+		// The page cross-fades away / back; the canvas stays live on top (see the style below),
+		// so the sketch's own transition shows instead of two cross-faded snapshots.
+		const root = document.documentElement;
+		root.classList.add('simulation-flight');
+		document
+			.startViewTransition(apply)
+			.finished.finally(() => root.classList.remove('simulation-flight'));
 	}
 
 	function choose(entry) {
@@ -121,15 +165,17 @@
 	{#if full && Panel}
 		<Panel bind:this={panel} {simulation} {revision} onchange={() => revision++} />
 	{/if}
-	<SimulationControls
-		{home}
-		{full}
-		{paused}
-		{chosen}
-		onchoose={choose}
-		ontogglefull={() => setFull(!full)}
-		ontogglepause={togglePaused}
-	/>
+	{#if !away}
+		<SimulationControls
+			{home}
+			{full}
+			{paused}
+			{chosen}
+			onchoose={choose}
+			ontogglefull={() => setFull(!full)}
+			ontogglepause={togglePaused}
+		/>
+	{/if}
 {/if}
 
 <style>
@@ -153,5 +199,18 @@
 		from {
 			opacity: 0;
 		}
+	}
+	/* During the full-screen switch the canvas is its own live view-transition layer: no old
+	   snapshot, no animation, so whatever the sketch draws (e.g. the Space Needle flying to the
+	   center) plays through the page's cross-fade. */
+	:global(:root.simulation-flight) .background {
+		view-transition-name: simulation;
+	}
+	:global(::view-transition-old(simulation)) {
+		display: none;
+	}
+	:global(::view-transition-new(simulation)),
+	:global(::view-transition-group(simulation)) {
+		animation: none;
 	}
 </style>

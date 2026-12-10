@@ -10,7 +10,7 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"scripts": {
-		"dev": "bun --bun vite dev",
+		"dev": "bun --bun vite dev --host",
 		"build": "bun --bun vite build",
 		"preview": "bun --bun vite preview",
 		"prepare": "bun --bun svelte-kit sync || echo ''",

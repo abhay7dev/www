@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { erase, inherit, key, place, setup, spawn, step } from './game-of-life.js';
+import { draw, erase, inherit, key, place, setup, spawn, step } from './game-of-life.js';
+import { flavors } from '#lib/theme/catppuccin.js';
 
 const grid = (cols, rows, alive) => {
 	const cells = new Uint8Array(cols * rows);
@@ -126,5 +127,17 @@ describe('click sparks', () => {
 		expect(state.cells.reduce((a, b) => a + b)).toBe(state.cells.length - 1);
 		state.single = true;
 		expect(setup({ width: 40, height: 40, prev: state }).single).toBe(true);
+	});
+
+	test('draw advances generations and eases into full screen', () => {
+		const state = setup({ width: 80, height: 80 });
+		const ctx = new Proxy({}, { get: (_, name) => (name === 'globalAlpha' ? 1 : () => {}) });
+		const options = { state, width: 80, height: 80, palette: flavors.mocha };
+		draw(ctx, { ...options, dt: 0.5 }); // several generations
+		expect(state.generation).toBeGreaterThan(0);
+		draw(ctx, { ...options, dt: 0.25, full: true, advance: false });
+		expect(state.fullness).toBeCloseTo(0.5);
+		draw(ctx, { ...options, dt: 0, full: false, reducedMotion: true });
+		expect(state.fullness).toBe(0);
 	});
 });

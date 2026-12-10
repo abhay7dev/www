@@ -2,16 +2,23 @@
 // No filesystem or framework access, so it can be unit-tested directly.
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+// Posts with this tag move to the Archive dropdown at the bottom of /blog.
+export const ARCHIVE_TAG = 'archive';
+// Posts with this tag go first in /blog, with a colored border.
+export const PINNED_TAG = 'pinned';
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const RESERVED_SLUGS = new Set(['index', '404']);
 // `toc` is added by the Markdown pipeline, not written by authors.
 const POST_FIELDS = new Set([
 	'title',
 	'date',
+	'time',
 	'updated',
 	'description',
 	'draft',
 	'redirect_from',
+	'tags',
 	'toc'
 ]);
 const GROUP_FIELDS = new Set(['title', 'description', 'toc']);
@@ -48,6 +55,27 @@ export function parseDate(value, file, field) {
 		fail(file, `"${field}" is not a real calendar date: ${text}`);
 	}
 	return text;
+}
+
+/**
+ * `HH:MM`, 24-hour; only orders posts published the same day. Unquoted `14:30` reaches us as
+ * 870: YAML 1.1 (mdsvex's js-yaml 3) reads it as base-60 minutes, so that form is accepted too.
+ */
+export function parseTime(value = '00:00', file) {
+	if (Number.isInteger(value) && value >= 0 && value < 24 * 60) {
+		value = `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`;
+	}
+	if (typeof value !== 'string' || !TIME.test(value)) {
+		fail(file, `"time" must be a 24-hour HH:MM time, got ${JSON.stringify(value)}`);
+	}
+	return value;
+}
+
+export function parseTags(value = [], file) {
+	if (!Array.isArray(value)) fail(file, '"tags" must be a list');
+	const tags = value.map((tag) => requireLine(tag, file, 'tags'));
+	if (new Set(tags).size !== tags.length) fail(file, '"tags" has a duplicate');
+	return tags;
 }
 
 export function checkSlug(slug, file) {
@@ -103,7 +131,8 @@ export function classify(files) {
 }
 
 function newestFirst(a, b) {
-	if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+	const [x, y] = [`${a.date}T${a.time}`, `${b.date}T${b.time}`];
+	if (x !== y) return x < y ? 1 : -1;
 	return a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0;
 }
 
@@ -126,6 +155,10 @@ function validatePost({ source, slug, group }, meta, today) {
 		}
 	}
 
+	const tags = parseTags(meta.tags, source);
+	if (tags.includes(ARCHIVE_TAG) && tags.includes(PINNED_TAG)) {
+		fail(source, `"tags" cannot have both "${ARCHIVE_TAG}" and "${PINNED_TAG}"`);
+	}
 	return {
 		source,
 		slug,
@@ -134,8 +167,12 @@ function validatePost({ source, slug, group }, meta, today) {
 		title: requireLine(meta.title, source, 'title'),
 		description: requireLine(meta.description, source, 'description'),
 		date,
+		time: parseTime(meta.time, source),
 		updated,
 		draft,
+		tags,
+		archived: tags.includes(ARCHIVE_TAG),
+		pinned: tags.includes(PINNED_TAG),
 		redirectFrom,
 		toc: meta.toc ?? []
 	};
@@ -177,14 +214,24 @@ export function buildIndex({ files, metadata, today, includeDrafts }) {
 			title: requireLine(meta.title, source, 'title'),
 			description: requireLine(meta.description, source, 'description'),
 			date: members[0].date,
-			posts: members
+			time: members[0].time,
+			posts: members,
+			// A group is archived once every one of its visible posts is.
+			archived: members.every((post) => post.archived),
+			// A group holding a pinned post is pinned as a whole.
+			pinned: members.some((post) => post.pinned)
 		});
 	}
 
-	const listing = [
+	const entries = [
 		...posts.filter((post) => !post.group).map((post) => ({ kind: 'post', ...post })),
 		...groups.map((group) => ({ kind: 'group', ...group }))
-	].sort(newestFirst);
+	].sort((a, b) => b.pinned - a.pinned || newestFirst(a, b));
 
-	return { posts, groups, listing };
+	return {
+		posts,
+		groups,
+		listing: entries.filter((entry) => !entry.archived),
+		archive: entries.filter((entry) => entry.archived)
+	};
 }

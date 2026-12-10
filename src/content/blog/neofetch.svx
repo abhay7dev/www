@@ -3,6 +3,7 @@ title: "My `neofetch` Output!"
 date: 2023-03-05
 description: "Running neofetch on my arch install :)"
 redirect_from: ["/posts/neofetch/"]
+tags: [linux, archive]
 ---
 
 # Below is my `neofetch` output for those who are curious :)

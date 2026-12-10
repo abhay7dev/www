@@ -1,0 +1,10 @@
+---
+title: Fixture second post
+date: 2026-11-14
+time: '18:00'
+description: Test fixture for previous/next navigation inside a group. Not real content; always a draft.
+draft: true
+tags: [fixture]
+---
+
+FIXTURE: a second grouped post on the same day as the first, ordered after it by its time.

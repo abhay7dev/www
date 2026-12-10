@@ -16,23 +16,38 @@
 			href: contact.github,
 			label: 'GitHub',
 			detail: handle(contact.github),
+			color: 'var(--ctp-mauve)',
 			icon: IconBrandGithub
 		},
 		{
 			href: contact.linkedin,
 			label: 'LinkedIn',
 			detail: handle(contact.linkedin),
+			color: 'var(--ctp-blue)',
 			icon: IconBrandLinkedin
 		},
-		{ href: contact.x, label: 'X', detail: `@${handle(contact.x)}`, icon: IconBrandX },
+		{
+			href: contact.x,
+			label: 'X',
+			detail: `@${handle(contact.x)}`,
+			color: 'var(--ctp-sky)',
+			icon: IconBrandX
+		},
 		// Shown once supplied in site.js.
 		contact.email && {
 			href: contact.email,
 			label: 'Email',
 			detail: contact.email.replace(/^mailto:/, ''),
+			color: 'var(--ctp-peach)',
 			icon: IconMail
 		},
-		contact.resume && { href: contact.resume, label: 'Résumé', detail: 'PDF', icon: IconFileCv }
+		contact.resume && {
+			href: contact.resume,
+			label: 'Résumé',
+			detail: 'PDF',
+			color: 'var(--ctp-green)',
+			icon: IconFileCv
+		}
 	].filter(Boolean);
 </script>
 
@@ -44,10 +59,10 @@
 <p class="intro">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</p>
 
 <ul class="links">
-	{#each links as { href, label, detail, icon: Icon }, i (href)}
+	{#each links as { href, label, detail, color, icon: Icon }, i (href)}
 		<li style:--i={i}>
 			<a {href} rel="me">
-				<Icon size={22} stroke={1.75} aria-hidden="true" />
+				<span class="icon" style:color><Icon size={22} stroke={1.75} aria-hidden="true" /></span>
 				<span class="label">{label}</span>
 				<span class="detail">{detail}</span>
 				<span class="arrow"><IconArrowUpRight size={18} stroke={1.75} aria-hidden="true" /></span>
@@ -83,7 +98,10 @@
 		transition: border-color var(--duration) var(--ease-out);
 	}
 	a:hover {
-		border-color: var(--border);
+		border-color: var(--card-hover);
+	}
+	.icon {
+		display: grid;
 	}
 	.label {
 		font-family: var(--font-mono);
@@ -105,7 +123,7 @@
 			color var(--duration) var(--ease-out);
 	}
 	a:hover .arrow {
-		color: var(--text);
+		color: var(--accent);
 		translate: 2px -2px;
 	}
 </style>

@@ -237,7 +237,9 @@ h6 {
 /* Page titles are the one bold heading (Fira Code Bold); body headings stay Regular. */
 h1 {
 	font-weight: 700;
-	font-size: 2.25rem;
+	/* 2.25rem from ~400px up; smaller on narrow phones so long mono words fit. */
+	font-size: clamp(1.75rem, 1.2rem + 3vw, 2.25rem);
+	overflow-wrap: break-word;
 	margin-block: 0 1.5rem;
 }
 h2 {
@@ -652,7 +654,7 @@ main:has(.article) {
 
 /* Post title outranks every body heading (Markdown headings are shifted down a level). */
 .article-header h1 {
-	font-size: clamp(2.25rem, 6vw, 2.75rem);
+	font-size: clamp(1.875rem, 1rem + 4.5vw, 2.75rem);
 }
 
 /* Body headings link to themselves; nothing marks the link but the pointer. */
@@ -685,7 +687,7 @@ main:has(.article) {
 }
 .card:not(.group-card):hover,
 .row:hover {
-	border-color: var(--border);
+	border-color: var(--card-hover);
 }
 .entry-head {
 	display: flex;
@@ -744,7 +746,7 @@ main:has(.article) {
 		color var(--duration) var(--ease-out);
 }
 .group summary:hover .group-toggle {
-	color: var(--text);
+	color: var(--accent);
 }
 .group[open]:not(.closing) .group-toggle {
 	rotate: 180deg;
@@ -836,6 +838,10 @@ figcaption {
 	font-size: 1.25rem;
 	line-height: 1.55;
 	color: var(--text-muted);
+}
+/* Long URLs and inline code wrap instead of widening the page on phones. */
+.article-body :is(p, li, blockquote) {
+	overflow-wrap: anywhere;
 }
 .article-body > :first-child {
 	margin-block-start: 0;
@@ -1231,4 +1237,182 @@ blockquote.twitter-tweet {
 	box-shadow: inset 2px 0 var(--accent);
 	padding-inline-start: 0.625rem;
 	margin-inline-start: -0.625rem;
+}
+
+/* Color accents: a few quiet places where Catppuccin color carries meaning. Latte's green and
+   mauve are too light for text on Base, so light mode mixes them toward Text (≥ 4.5:1). */
+:root {
+	--heading-accent: light-dark(
+		color-mix(in srgb, var(--ctp-green) 50%, var(--ctp-text)),
+		var(--ctp-green)
+	);
+	--tag: light-dark(color-mix(in srgb, var(--ctp-mauve) 80%, var(--ctp-text)), var(--ctp-mauve));
+	--ink-teal: light-dark(color-mix(in srgb, var(--ctp-teal) 50%, var(--ctp-text)), var(--ctp-teal));
+	/* Hovered cards (blog, projects, contact) get a Lavender-tinted border. */
+	--card-hover: color-mix(in srgb, var(--accent) 45%, var(--border));
+	--pin: var(--ctp-peach);
+}
+/* Prose: posts, and Markdown written straight into a page (About, group pages, Licenses). */
+:is(.article-body, main) > :is(h2, h3, h4),
+.article-body :is(h2, h3, h4) {
+	color: var(--heading-accent);
+}
+:is(.article-body, main) > :is(ul, ol) > li::marker {
+	color: var(--accent);
+}
+.article-body blockquote {
+	border-inline-start-color: var(--accent);
+}
+
+/* Post tags: on listing cards and under a post's description. */
+.tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.75rem;
+	margin: 0.5rem 0 0;
+	padding: 0;
+	list-style: none;
+	font-family: var(--font-mono);
+	font-size: 0.8125rem;
+	color: var(--tag);
+}
+.tags li + li {
+	margin: 0;
+}
+.article-header .tags {
+	margin-block-start: 1rem;
+}
+.post-list .empty {
+	color: var(--text-muted);
+}
+
+/* Previous/next post in a group: under the back link, and again after the article. */
+.post-nav {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-block: -0.75rem 1.5rem;
+	font-family: var(--font-mono);
+	font-size: 0.875rem;
+}
+.post-nav a {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	color: var(--text-muted);
+	background: none;
+	transition: color var(--duration) var(--ease-out);
+}
+.post-nav a:hover {
+	color: var(--text);
+}
+.post-nav .next {
+	margin-inline-start: auto;
+	text-align: end;
+}
+/* "Previous"/"Next" above each title, so they never read like the back link. */
+.post-nav .dir {
+	display: block;
+	font-size: 0.75rem;
+	color: var(--text-faint);
+}
+.post-nav svg {
+	flex-shrink: 0;
+	transition: translate var(--duration) var(--ease-out);
+}
+.post-nav a:hover svg {
+	translate: -2px 0;
+}
+.post-nav .next:hover svg {
+	translate: 2px 0;
+}
+.article-body ~ .post-nav {
+	margin-block: 3rem 0;
+	padding-block-start: 1.5rem;
+	border-block-start: 1px solid var(--border);
+}
+
+/* Back-to-top arrow beside the side TOC's title. */
+.toc-title {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+.toc-side a.toc-top {
+	display: grid;
+	padding: 0;
+	transition:
+		color var(--duration) var(--ease-out),
+		translate var(--duration) var(--ease-out);
+}
+.toc-side a.toc-top:hover {
+	translate: 0 -2px;
+}
+
+/* The blog's Archive: a plain "> Archive" disclosure, its cards not indented. */
+main details.archive {
+	margin-block-start: 2.5rem;
+	padding: 0;
+	border: 0;
+}
+main details.archive > summary {
+	justify-content: flex-start;
+	gap: 0.5rem;
+	font-family: var(--font-mono);
+	font-weight: 600;
+	color: var(--text-muted);
+}
+main details.archive > summary::after {
+	order: -1;
+	rotate: -90deg;
+}
+main details.archive[open] > summary::after {
+	rotate: 0deg;
+}
+
+/* About: friends in one wrapping row. */
+.friends {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.5rem;
+	padding: 0;
+	list-style: none;
+}
+.friends li + li {
+	margin: 0;
+}
+
+/* Pinned blog entries: a Peach border, a faint Peach wash, and a pin before the date. */
+.card.pinned {
+	border-color: color-mix(in srgb, var(--pin) 55%, transparent);
+	background: color-mix(in srgb, var(--pin) 5%, var(--bg-raised));
+}
+.card.pinned:not(.group-card):hover {
+	border-color: var(--pin);
+}
+.card.pinned > .entry-head time::before,
+.card.pinned > details > summary .entry-head time::before {
+	content: '';
+	display: inline-block;
+	width: 0.875rem;
+	height: 0.875rem;
+	margin-inline-end: 0.375rem;
+	vertical-align: -0.125rem;
+	background: var(--pin);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 4.5l-4 4l-4 1.5l-1.5 1.5l7 7l1.5 -1.5l1.5 -4l4 -4'/%3E%3Cpath d='M9 15l-4.5 4.5'/%3E%3Cpath d='M14.5 4l5.5 5.5'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
+/* Phones: listing dates go under titles, and groups indent less, so titles get the width. */
+@media (max-width: 30rem) {
+	.entry-head {
+		flex-direction: column;
+		gap: 0.125rem;
+	}
+	.card {
+		padding-inline: 1rem;
+	}
+	.group-body {
+		padding-inline-start: 0.5rem;
+	}
 }

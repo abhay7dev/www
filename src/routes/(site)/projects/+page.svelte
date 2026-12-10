@@ -233,7 +233,7 @@
 		transition: border-color var(--duration) var(--ease-out);
 	}
 	.project-card:hover {
-		border-color: var(--border);
+		border-color: var(--card-hover);
 	}
 	.thumb {
 		aspect-ratio: 16 / 9;
@@ -281,7 +281,7 @@
 		list-style: none;
 		font-family: var(--font-mono);
 		font-size: 0.8125rem;
-		color: var(--text-muted);
+		color: var(--tag);
 	}
 	.stack li {
 		margin: 0;
@@ -292,13 +292,16 @@
 			align-items: flex-start;
 		}
 		.thumb {
-			flex: 0 0 7.5rem;
+			flex: 0 0 clamp(5rem, 30%, 7.5rem);
 			aspect-ratio: 4 / 3;
 			margin: 0.875rem 0 0.875rem 0.875rem;
 			border-radius: var(--radius-sm);
 		}
+		/* min-width: 0 lets the text column shrink; a word too long for it wraps. */
 		.info {
+			min-width: 0;
 			padding: 0.75rem 1rem;
+			overflow-wrap: break-word;
 		}
 	}
 

@@ -126,14 +126,16 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre>
 	.credits li {
 		display: flex;
 		justify-content: space-between;
+		flex-wrap: wrap;
 		align-items: baseline;
-		gap: 1rem;
+		gap: 0 1rem;
 		margin: 0;
 		padding-block: 0.625rem;
 		border-block-end: 1px solid var(--border);
 	}
+	/* Long license names wrap under the name on phones instead of widening the page. */
 	.credits .label {
-		flex-shrink: 0;
+		margin-inline-start: auto;
 		text-align: end;
 	}
 	details pre {

@@ -3,6 +3,7 @@ title: "Valorant is a pain"
 date: 2023-06-20
 description: "My experience with valorant"
 redirect_from: ["/posts/valorant/"]
+tags: [gaming, archive]
 ---
 
 # Valorant is an absolute pain

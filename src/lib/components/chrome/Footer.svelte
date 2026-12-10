@@ -19,12 +19,13 @@
 	.site-footer {
 		display: flex;
 		align-items: center;
-		flex-wrap: nowrap;
-		gap: 1.5rem;
+		flex-wrap: wrap;
+		gap: 0.75rem 1.5rem;
 		width: 100%;
 		max-width: var(--wide);
 		margin-inline: auto;
-		padding: 3rem var(--gutter) 2rem;
+		/* The bottom leaves room for the fixed corner button (pause, or contents on posts). */
+		padding: 3rem var(--gutter) 5rem;
 		font-family: var(--font-mono);
 		font-size: 0.875rem;
 		color: var(--text-muted);
@@ -37,10 +38,14 @@
 	a:hover {
 		color: var(--text);
 	}
+	/* The padding gives a ~30px tap target; the negative margin keeps the layout unchanged. */
 	.icon-link {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.375rem;
+		flex-shrink: 0;
+		padding: 0.375rem;
+		margin: -0.375rem;
 	}
 	.icon-link :global(svg) {
 		transition: translate var(--duration) var(--ease-out);
@@ -51,7 +56,7 @@
 	/* Phones: RSS and Source become icon-only (the text stays for screen readers). */
 	@media (max-width: 30rem) {
 		.site-footer {
-			gap: 1rem;
+			column-gap: 1rem;
 		}
 		.label {
 			position: absolute;

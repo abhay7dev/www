@@ -3,7 +3,13 @@ title: Pipeline fixture
 date: 2026-11-15
 description: Test fixture exercising the blog pipeline. Not real content; always a draft.
 draft: true
+tags: [fixture, archive]
+time: 13:45
 ---
+
+<script>
+	import Partial from '../partials/fixture-partial.svx';
+</script>
 
 FIXTURE: this file exists to verify the build pipeline. It is a draft and never ships.
 
@@ -62,3 +68,7 @@ Hidden **content**.
 ![FIXTURE raster sample](./pipeline-fixture/sample.png "FIXTURE caption")
 
 ![FIXTURE vector sample](./pipeline-fixture/sample.svg)
+
+## Included file
+
+<Partial />

@@ -1,5 +1,6 @@
 <script>
 	import { onMount } from 'svelte';
+	import IconArrowUp from '@tabler/icons-svelte-runes/icons/arrow-up';
 	import IconList from '@tabler/icons-svelte-runes/icons/list';
 	import TocList from './TocList.svelte';
 
@@ -54,7 +55,13 @@
 	<TocList {items} {active} />
 </details>
 <nav class="toc-side" aria-label="Table of contents" bind:this={side}>
-	<p class="toc-title">Contents</p>
+	<p class="toc-title">
+		Contents
+		<!-- #main: scroll-padding puts it at the very top; Article's click handler glides there. -->
+		<a class="toc-top" href="#main" aria-label="Back to top"
+			><IconArrowUp size={16} stroke={1.75} aria-hidden="true" /></a
+		>
+	</p>
 	<TocList {items} {active} />
 	{#if marker}
 		<span

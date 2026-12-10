@@ -5,13 +5,22 @@
 	import IconArrowLeft from '@tabler/icons-svelte-runes/icons/arrow-left';
 	import Head from '#lib/components/Head.svelte';
 	import Comments from './Comments.svelte';
+	import PostNav from './PostNav.svelte';
+	import Tags from './Tags.svelte';
 	import Toc from './Toc.svelte';
 	import { enhanceCode, enhanceDiagrams, enhanceImages } from '#lib/blog/enhance.js';
 	import { formatDate, plainTitle } from '#lib/blog/format.js';
 	import Title from './Title.svelte';
 
 	// back: the group for grouped posts; standalone posts go back to the blog.
-	let { post, content: Content, back = { title: 'Blog', url: '/blog' } } = $props();
+	// prev/next: neighbors in the post's group (null for standalone posts).
+	let {
+		post,
+		content: Content,
+		back = { title: 'Blog', url: '/blog' },
+		prev = null,
+		next = null
+	} = $props();
 	let article;
 	let body;
 
@@ -56,6 +65,7 @@
 		<a class="back-link" href={back.url}>
 			<IconArrowLeft size={16} stroke={1.75} aria-hidden="true" /><Title text={back.title} />
 		</a>
+		<PostNav {prev} {next} />
 		<h1><Title text={post.title} /></h1>
 		<p class="article-meta">
 			<time datetime={post.date}>{formatDate(post.date)}</time>
@@ -64,6 +74,7 @@
 			{/if}
 		</p>
 		<p class="lede">{post.description}</p>
+		<Tags tags={post.tags} />
 	</header>
 
 	{#if post.toc.length}
@@ -73,6 +84,8 @@
 	<div class="article-body" bind:this={body}>
 		<Content />
 	</div>
+
+	<PostNav {prev} {next} />
 
 	<Comments term={post.slug} />
 </article>

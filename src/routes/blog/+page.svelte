@@ -77,32 +77,48 @@
 
 <h1>Blog</h1>
 
+{#snippet entryCard(entry, i)}
+	{#if entry.kind === 'post'}
+		<li class="card" class:pinned={entry.pinned} style:--i={i}><PostSummary post={entry} /></li>
+	{:else}
+		<li class="card group-card" class:pinned={entry.pinned} style:--i={i}>
+			<details class="group" open>
+				<summary onclick={onSummaryClick}>
+					<span class="entry-head">
+						<a href={entry.url}><Title text={entry.title} /></a>
+						<time datetime={entry.date}>{formatDate(entry.date)}</time>
+					</span>
+					<span class="description">{entry.description}</span>
+					<span class="group-toggle" aria-hidden="true">
+						<IconChevronDown size={18} stroke={1.75} />
+					</span>
+				</summary>
+				<ul class="group-body">
+					{#each entry.posts as post (post.url)}
+						<li class="row"><PostSummary {post} /></li>
+					{/each}
+				</ul>
+			</details>
+		</li>
+	{/if}
+{/snippet}
+
 <ul class="post-list" bind:this={list}>
 	{#each data.listing as entry, i (entry.url)}
-		{#if entry.kind === 'post'}
-			<li class="card" style:--i={i}><PostSummary post={entry} /></li>
-		{:else}
-			<li class="card group-card" style:--i={i}>
-				<details class="group" open>
-					<summary onclick={onSummaryClick}>
-						<span class="entry-head">
-							<a href={entry.url}><Title text={entry.title} /></a>
-							<time datetime={entry.date}>{formatDate(entry.date)}</time>
-						</span>
-						<span class="description">{entry.description}</span>
-						<span class="group-toggle" aria-hidden="true">
-							<IconChevronDown size={18} stroke={1.75} />
-						</span>
-					</summary>
-					<ul class="group-body">
-						{#each entry.posts as post (post.url)}
-							<li class="row"><PostSummary {post} /></li>
-						{/each}
-					</ul>
-				</details>
-			</li>
-		{/if}
+		{@render entryCard(entry, i)}
 	{:else}
-		<li>No posts yet.</li>
+		<li class="empty"><em>Nothing here yet :)</em></li>
 	{/each}
 </ul>
+
+<!-- Posts tagged "archive" (and groups made only of them), closed at the bottom. -->
+{#if data.archive.length}
+	<details class="archive">
+		<summary>Archive</summary>
+		<ul class="post-list">
+			{#each data.archive as entry, i (entry.url)}
+				{@render entryCard(entry, i)}
+			{/each}
+		</ul>
+	</details>
+{/if}

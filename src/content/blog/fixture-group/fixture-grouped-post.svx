@@ -3,6 +3,7 @@ title: Fixture grouped post
 date: 2026-11-14
 description: Test fixture for a post inside a group, exercising components. Not real content; always a draft.
 draft: true
+tags: [fixture]
 ---
 
 <script>

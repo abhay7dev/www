@@ -125,3 +125,63 @@ test('parseDate accepts mdsvex midnight-UTC strings', () => {
 	expect(parseDate('2024-06-26T00:00:00.000Z', 'f', 'date')).toBe('2024-06-26');
 	expect(() => parseDate('2023-04-08T17:27:53.000Z', 'f', 'date')).toThrow('YYYY-MM-DD');
 });
+
+describe('time, tags, archive', () => {
+	test('time orders posts on the same day; missing time is midnight; base-60 YAML is read', () => {
+		const { listing } = build({
+			'a.svx': post('2026-01-01'),
+			'b.svx': post('2026-01-01', { time: '14:30' }),
+			'c.svx': post('2026-01-01', { time: 9 * 60 + 5 }) // unquoted 09:05
+		});
+		expect(listing.map((e) => [e.slug, e.time])).toEqual([
+			['b', '14:30'],
+			['c', '09:05'],
+			['a', '00:00']
+		]);
+		expect(() => build({ 'a.svx': post('2026-01-01', { time: '2pm' }) })).toThrow('"time"');
+	});
+
+	test('tags must be a list of distinct one-line strings', () => {
+		expect(build({ 'a.svx': post('2026-01-01', { tags: ['x', 'y'] }) }).posts[0].tags).toEqual([
+			'x',
+			'y'
+		]);
+		expect(() => build({ 'a.svx': post('2026-01-01', { tags: 'x' }) })).toThrow('"tags"');
+		expect(() => build({ 'a.svx': post('2026-01-01', { tags: ['x', 'x'] }) })).toThrow('duplicate');
+	});
+
+	test('archived posts, and groups whose posts are all archived, move to the archive', () => {
+		const archived = { tags: ['archive'] };
+		const { listing, archive } = build({
+			'live.svx': post('2026-01-01'),
+			'old.svx': post('2026-01-02', archived),
+			'mixed/index.svx': group,
+			'mixed/m1.svx': post('2026-01-03', archived),
+			'mixed/m2.svx': post('2026-01-04'),
+			'gone/index.svx': group,
+			'gone/g1.svx': post('2026-01-05', archived)
+		});
+		expect(listing.map((e) => e.slug)).toEqual(['mixed', 'live']);
+		expect(archive.map((e) => e.slug)).toEqual(['gone', 'old']);
+	});
+});
+
+describe('pinned', () => {
+	test('pinned posts and groups holding one go first; pinned and archive conflict', () => {
+		const pinned = { tags: ['pinned'] };
+		const { listing } = build({
+			'new.svx': post('2026-01-05'),
+			'pin.svx': post('2026-01-01', pinned),
+			'g/index.svx': group,
+			'g/p1.svx': post('2026-01-02', pinned)
+		});
+		expect(listing.map((e) => [e.slug, e.pinned])).toEqual([
+			['g', true],
+			['pin', true],
+			['new', false]
+		]);
+		expect(() => build({ 'a.svx': post('2026-01-01', { tags: ['pinned', 'archive'] }) })).toThrow(
+			'both'
+		);
+	});
+});

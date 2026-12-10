@@ -14,11 +14,21 @@ export const nav = [
 	{ href: '/projects', label: 'Projects' },
 	{ href: '/experience', label: 'Experience' },
 	{ href: '/blog', label: 'Blog' },
+	{ href: '/random', label: 'Random' },
 	{ href: '/contact', label: 'Contact' }
 ];
 
 /** Non-blog pages, for the sitemap. Blog URLs are added from content. */
-export const pages = ['/', '/about', '/projects', '/experience', '/contact', '/licenses', '/blog'];
+export const pages = [
+	'/',
+	'/about',
+	'/projects',
+	'/experience',
+	'/contact',
+	'/licenses',
+	'/blog',
+	'/random'
+];
 
 export const contact = {
 	github: 'https://github.com/abhay7dev',

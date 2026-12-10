@@ -28,3 +28,14 @@ Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed 
 # Dolor sit amet
 
 Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur. Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur, vel illum qui dolorem eum fugiat quo voluptas nulla pariatur.
+
+# Friends
+
+<ul class="friends">
+	<li><a href="https://refact0r.dev/">refact0r</a></li>
+	<li><a href="https://www.sameersahai.com/">Sameer</a></li>
+	<li><a href="https://daksh-g.github.io/Portfolio/">Daksh</a></li>
+	<li><a href="https://saachi.dev/">Saachi</a></li>
+</ul>
+
+This website was inspired heavily by [refact0r.dev](https://refact0r.dev/) and [jasoncameron.dev](https://jasoncameron.dev/).

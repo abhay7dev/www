@@ -3,6 +3,7 @@ title: "Hello World"
 date: 2023-04-08
 description: "My first blog Post with Hugo"
 redirect_from: ["/posts/hello-world/"]
+tags: [meta, archive]
 ---
 
 

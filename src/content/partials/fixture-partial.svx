@@ -1,0 +1,1 @@
+FIXTURE: this paragraph lives in `src/content/partials/fixture-partial.svx` and is included by **reference**.

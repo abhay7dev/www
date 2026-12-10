@@ -1,5 +1,6 @@
 <script>
 	import { formatDate } from '#lib/blog/format.js';
+	import Tags from './Tags.svelte';
 	import Title from './Title.svelte';
 
 	let { post } = $props();
@@ -10,3 +11,4 @@
 	<time datetime={post.date}>{formatDate(post.date)}</time>
 </div>
 <p>{post.description}</p>
+<Tags tags={post.tags} />

@@ -3,6 +3,7 @@ title: "How to install Halo Custom Edition on Windows"
 date: 2022-12-20
 description: "A modern guide describing how to install Halo Custom Edition on Windows"
 redirect_from: ["/posts/haloce/"]
+tags: [gaming, tutorial, windows, archive]
 ---
 
 # How to install Halo: Custom Edition (Windows)

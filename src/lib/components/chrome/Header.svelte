@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
-	import { nav, site } from '#lib/site.js';
+	import { nav } from '#lib/site.js';
 	import ThemeToggle from './ThemeToggle.svelte';
 
 	let header;
@@ -73,7 +73,7 @@
 	bind:this={header}
 >
 	<div class="bar">
-		<a class="brand" href="/">{site.name}</a>
+		<a class="brand" href="/">Abhay</a>
 
 		<nav class="nav-wide" aria-label="Primary">
 			<ul bind:this={list}>
@@ -204,7 +204,8 @@
 	.menu {
 		display: none;
 	}
-	@media (max-width: 44rem) {
+	/* 50rem: the six nav links plus brand and toggle need ~797px. */
+	@media (max-width: 50rem) {
 		.bar {
 			gap: 0.25rem;
 		}

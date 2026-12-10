@@ -81,8 +81,11 @@
 		margin: 0;
 		font-family: var(--font-mono);
 		font-size: 0.875rem;
-		color: var(--text-muted);
+		color: var(--ink-teal);
 		line-height: 1.6;
+	}
+	.when time {
+		color: inherit;
 	}
 	.what {
 		padding-inline-start: 1rem;
@@ -91,6 +94,7 @@
 		margin: 0;
 		font-size: 1.25rem;
 		font-weight: 600;
+		color: var(--heading-accent);
 	}
 	.org {
 		margin: 0.25rem 0 0.75rem;

@@ -3,6 +3,7 @@ title: "College Applications: The Line Between Passion and Fluff"
 date: 2024-06-26
 description: "What is the true line between being passionate about a position and doing something for the college app?"
 redirect_from: ["/posts/college/"]
+tags: [college, essay, archive]
 ---
 
 # College Applications: The Line Between Passion and Fluff

@@ -3,6 +3,7 @@ title: "How to Build a Discord Bot in Node.js"
 date: 2026-02-05
 description: "This blog post will describe, in proper detail, how to make a Discord Bot."
 redirect_from: ["/posts/discordbot/"]
+tags: [tutorial, nodejs, discord, archive]
 ---
 
 

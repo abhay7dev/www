@@ -75,7 +75,7 @@ Phase 2 is delivered in order; each milestone builds and is verified before the 
 
 ### Pages, head, and security
 
-- Pages: Homepage, About, Contact, Projects, Experience, Blog, Licenses. Placeholder content is lorem ipsum, sized to the slot (short for a tagline, paragraphs for About); never invented facts.
+- Pages: Homepage, About, Contact, Projects, Experience, Blog, Random (a dump for odds and ends, added 2026-12-09; placeholder *Nothing here yet :)*), Licenses. Placeholder content is lorem ipsum, sized to the slot (short for a tagline, paragraphs for About); never invented facts.
 - Contact: static page, no form, no backend. Links: GitHub (`https://github.com/abhay7dev`, confirmed by the user), LinkedIn (`https://linkedin.com/in/abhaygbhat`), X (`https://x.com/abhaygb7`) — LinkedIn and X copied from the old site's config. Email and résumé entries exist in the source but stay disabled until the user supplies them.
 - Footer: one line linking to `/licenses`. The licenses page lists the user's own content license first (CC BY-NC-SA 4.0 prose/illustrations, MIT article code samples, AGPL-3.0 implementation), then every third-party license for material shipped to readers (fonts, KaTeX CSS/fonts, client libraries, Catppuccin palette).
 - 404 pages are prerendered, look like every other page, and link home; under `/blog/…` the link goes to `/blog`. A top-level `404.html` is mandatory (without it Cloudflare serves `/` for every unknown path).
@@ -103,7 +103,9 @@ Phase 2 is delivered in order; each milestone builds and is verified before the 
 - RSS at `/rss.xml`: every post (standalone and grouped), full textual content as standalone HTML rendered at build time with Svelte's server renderer. Interactive components detect feed rendering through Svelte context and output a "View this on abhay7.dev" link. Images kept with absolute URLs. Math emitted as MathML. Part of the first implementation.
 - Sitemap: every prerendered page including group pages, generated without a dependency. Part of the first implementation.
 - Article layout: centered content column (`--measure: 70ch`), full width with gutters on mobile. Side table of contents generated from headings with correct nesting. Heading permalinks (`/post#section`) on the heading text itself.
-- Tags and search are not planned.
+- Tags (added by the user 2026-12-09; search still not planned): optional `tags` list, shown as `#tag` in Mauve on listing cards and under a post's description. No tag pages. The `archive` tag moves a post (or a group whose visible posts are all archived) into a closed "Archive" dropdown at the bottom of `/blog`; an empty main listing reads *Nothing here yet :)*. The `pinned` tag (2026-12-09) puts a post, or the group holding it, first with a Peach border, faint Peach wash, and a pin before the date; `pinned` with `archive` fails the build. All 8 migrated posts are tagged and archived (user request 2026-12-09).
+- `time` (optional, `HH:MM` 24-hour, default `00:00`) orders posts within a day. Grouped posts get previous (older) / next (newer) links under the back link and after the article (`PostNav.svelte`).
+- Reusable fragments: `.svx` files in `src/content/partials/`, imported into a post's `<script>` and used as components (`<Partial />`). Their headings are not in the post's TOC.
 - mdsvex articles are trusted executable source. Never describe them as sandboxed or safe Markdown.
 
 ### Rich content
@@ -204,7 +206,7 @@ All **confirmed** by the user 2026-11-16 unless marked. Inspiration: refact0r.de
   - focus: two-tone ring (2px Lavender + 1px text-color ring);
   - selection: 30% Lavender tint behind normal text (5.30:1 in Latte);
   - active nav: full-strength text vs muted neighbors, plus the Lavender indicator.
-- Other Catppuccin colors only where they carry meaning (callouts, code, simulation).
+- Other Catppuccin colors only where they carry meaning (callouts, code, simulation). Added 2026-12-09 at the user's request: post body h2–h4 in Green, tags in Mauve (both mixed toward Text in Latte for ≥ 4.5:1), Lavender list markers and blockquote borders in posts. Extended the same day: the Green headings also apply to Markdown written straight into a page (About, group pages, Licenses); Lavender-tinted card hover borders (blog, projects, contact); Mauve project stacks; Teal experience dates and Green roles; Catppuccin-colored Contact icons. The header brand reads "Abhay".
 - Surfaces separate by Base/Mantle/Crust steps and 1px Surface0 borders.
 - Single palette source: `src/lib/theme/catppuccin.js` exports every Latte and Mocha color as hex and `[r, g, b]`. `app.css` hand-writes the same values as `--ctp-*` variables plus semantic aliases (`--bg`, `--text`, `--accent`, …). A unit test fails if CSS and JS disagree.
 - OG cards and the manifest use Mocha. `theme-color` has one `<meta>` per `prefers-color-scheme`.
@@ -220,7 +222,7 @@ All **confirmed** by the user 2026-11-16 unless marked. Inspiration: refact0r.de
 ### Site chrome
 
 - Header: nav and header links have no underline. "Abhay Bhat" (Fira Code) links home; **no "Home" link anywhere**. Nav links right, then the theme toggle. Sticky, solid background, 1px bottom border fades in after scrolling. Hides on scroll down (past its own height) and returns on scroll up (150ms); always shown at the top, while the menu is open, or when focus is inside it. Transparent over the simulation on the homepage.
-- Mobile (below ~44rem): hamburger menu, **never wrapping links**. Built on `<details>` (works without JS); JS adds Escape, outside-click, close-on-navigate, focus handling. Opens as a full-width panel sliding down under the bar with links staggering in; the icon morphs to an X. The theme toggle stays in the bar.
+- Mobile (below ~50rem; was 44rem until the Random link, 2026-12-09): hamburger menu, **never wrapping links**. Built on `<details>` (works without JS); JS adds Escape, outside-click, close-on-navigate, focus handling. Opens as a full-width panel sliding down under the bar with links staggering in; the icon morphs to an X. The theme toggle stays in the bar.
 - Footer: one line — `© 2026 Abhay Bhat`, Licenses, RSS icon, source icon. On phones RSS/source are icon-only.
 
 ### Motion

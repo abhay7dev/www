@@ -1,6 +1,6 @@
 # www
 
-The 6th iteration of my personal website, built with SvelteKit and mdsvex, prerendered to static files for Cloudflare Pages. Project rules and decisions live in [AGENTS.md](AGENTS.md); feature details in [FEATURES.md](FEATURES.md).
+The 5th iteration of my personal website, built with SvelteKit and mdsvex, prerendered to static files for Cloudflare Pages. Project rules and decisions live in [AGENTS.md](AGENTS.md); feature details in [FEATURES.md](FEATURES.md).
 
 ## Commands
 
@@ -19,10 +19,9 @@ Requires Bun ≥ 1.4.4 (production builds use exactly 1.4.4).
 
 ## Deploying (Cloudflare Pages)
 
-Set these in the Pages project (not automated by this repo):
+`wrangler.toml` sets the project name, output directory (`build`), and compatibility date. Set these in the Pages project dashboard (a Pages config file cannot hold them):
 
 - Build command: `bun install --frozen-lockfile && bun run build`
-- Build output directory: `build`
 - Environment variables: `BUN_VERSION=1.4.4`, `SKIP_DEPENDENCY_INSTALL=1`
 - Preview deployments: disabled (production branch only)
 

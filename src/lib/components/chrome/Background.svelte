@@ -17,7 +17,6 @@
 	});
 	let simulation = $state(null);
 	let paused = $state(false);
-	let motion = $state(false); // the pause control only exists when something can move
 
 	onMount(() => {
 		let stopTheme = () => {};
@@ -27,8 +26,7 @@
 			if (cancelled) return;
 			simulation = start(canvas, { palette: currentPalette(), reducedMotion });
 			if (!simulation) return;
-			paused = simulation.paused;
-			motion = !reducedMotion;
+			paused = simulation.paused; // starts paused under reduced motion; the reader can play it
 			stopTheme = onThemeChange(() => simulation.setPalette(currentPalette()));
 		});
 		return () => {
@@ -48,7 +46,7 @@
 	<canvas bind:this={canvas}></canvas>
 </div>
 
-{#if motion}
+{#if simulation}
 	<button
 		class="icon-button simulation-toggle"
 		out:fade|global={leave()}

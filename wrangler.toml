@@ -1,0 +1,7 @@
+# Cloudflare Pages project config (read by Cloudflare's builds; nothing to install locally).
+# Once this file exists it is the source of truth: these fields become read-only in the dashboard.
+# The build command and build variables (BUN_VERSION, SKIP_DEPENDENCY_INSTALL) cannot be set
+# here; they stay in the dashboard (see README).
+name = "abhay7-dev" # must be the Pages project's name
+pages_build_output_dir = "./build"
+compatibility_date = "2026-12-09"

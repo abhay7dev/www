@@ -1,14 +1,26 @@
 <script>
+	import IconChartBar from '@tabler/icons-svelte-runes/icons/chart-bar';
 	import IconCode from '@tabler/icons-svelte-runes/icons/code';
+	import IconLicense from '@tabler/icons-svelte-runes/icons/license';
 	import IconRss from '@tabler/icons-svelte-runes/icons/rss';
-	import { site } from '#lib/site.js';
+	import IconSitemap from '@tabler/icons-svelte-runes/icons/sitemap';
+	import { analytics, site } from '#lib/site.js';
 </script>
 
 <footer class="site-footer">
 	<span>© 2026 {site.name}</span>
-	<a href="/licenses">Licenses</a>
+	<!-- Text stays visible on phones (no .label), unlike the icon-only links. -->
+	<a class="icon-link" href="/licenses"
+		><IconLicense size={18} stroke={1.75} aria-hidden="true" />Licenses</a
+	>
 	<a class="icon-link" href="/rss.xml">
 		<IconRss size={18} stroke={1.75} aria-hidden="true" /><span class="label">RSS</span>
+	</a>
+	<a class="icon-link" href="/sitemap.xml">
+		<IconSitemap size={18} stroke={1.75} aria-hidden="true" /><span class="label">Sitemap</span>
+	</a>
+	<a class="icon-link" href={analytics.share}>
+		<IconChartBar size={18} stroke={1.75} aria-hidden="true" /><span class="label">Analytics</span>
 	</a>
 	<a class="icon-link" href={site.repo}>
 		<IconCode size={18} stroke={1.75} aria-hidden="true" /><span class="label">Source</span>

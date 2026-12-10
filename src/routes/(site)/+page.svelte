@@ -30,11 +30,16 @@
 </section>
 
 <style>
+	/* The body is a 100dvh column (header, main, footer) and main takes the leftover height,
+	   so the homepage fills the screen without scrolling; it scrolls only if the content
+	   cannot fit (e.g. a phone in landscape). */
+	:global(main:has(> .hero)) {
+		display: grid;
+	}
 	.hero {
 		display: grid;
 		align-content: center;
 		justify-items: start;
-		min-height: calc(100dvh - var(--header-height) - 8rem);
 	}
 	h1 {
 		margin: 0;

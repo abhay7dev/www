@@ -4,7 +4,7 @@ Canonical instructions for any agent working in this repository. `CLAUDE.md` onl
 
 ## Purpose
 
-Abhay Bhat's personal website (6th iteration), eventually at **https://abhay7.dev**: homepage, About, Contact, Projects, Experience, and a Blog. It is a personal site with a blog — not an experiment gallery or documentation site.
+Abhay Bhat's personal website (5th iteration), eventually at **https://abhay7.dev**: homepage, About, Contact, Projects, Experience, and a Blog. It is a personal site with a blog — not an experiment gallery or documentation site.
 
 Never fabricate biography, contact details, projects, experience, or article content. Use clearly marked placeholders instead.
 
@@ -170,7 +170,7 @@ All in scope for Phase 2. **Approved deviations:** mdsvex runs as an early Vite 
 
 - **Conway's Game of Life** (chosen by the user 2026-12-03): a small grid (8px cells, ~6 generations per second), wrapping edges, Lavender cells at low opacity that fade in and out; a click anywhere on the page that is not a link or control spawns a random known pattern (glider, lightweight spaceship, R-pentomino, acorn, diehard, 5×5 infinite growth) under the pointer, randomly rotated and mirrored; clicked patterns start bright Green (user request 2026-12-03), pass their spark to the cells they give birth to, and fade back to Lavender over ~2.5s. A burned-out board gets an occasional new pattern. Lives in `src/lib/simulation/sketch.js` (tested in `sketch.test.js`); `simulation.js` forwards clicks and passes the previous board to `setup` on resize so it is not reset.
 - Scope (changed by the user 2026-12-03): dimmed on every page including the homepage (normal cells drawn faintly in the sketch, 4.5% alpha in Mocha and 16% in Latte, so clicked cells can be brighter), never under `/blog`. `src/lib/components/chrome/Background.svelte` is mounted by the root layout outside `<main>` (so route transitions never fade it) and left out for `/blog` paths; it persists across navigation between other pages and is destroyed on entering `/blog`. The former `(site)` group layout was removed.
-- Requirements for whatever is chosen: decorative (`aria-hidden`, no content inside); `prefers-reduced-motion` shows a still frame or nothing; visible pause/play control, choice remembered in `localStorage` (wrapped in try/catch); suspend when the tab is hidden or the canvas is offscreen; cap resolution and frame rate on mobile/low-power; if a required feature (e.g. WebGL) is missing, fall back silently to the plain background; overlaid text stays legible; no layout shift; full cleanup on destroy; loaded with dynamic `import()` in `onMount`.
+- Requirements for whatever is chosen: decorative (`aria-hidden`, no content inside); `prefers-reduced-motion` starts it paused (the reader may press play); visible pause/play control, choice remembered in `localStorage` (wrapped in try/catch); suspend when the tab is hidden or the canvas is offscreen; cap resolution and frame rate on mobile/low-power; if a required feature (e.g. WebGL) is missing, fall back silently to the plain background; overlaid text stays legible; no layout shift; full cleanup on destroy; loaded with dynamic `import()` in `onMount`.
 
 ### Implementation conventions (approved with the plan)
 
@@ -198,7 +198,7 @@ All **confirmed** by the user 2026-11-16 unless marked. Inspiration: refact0r.de
 
 ### Color and themes
 
-- **Mocha (dark) and Latte (light).** Default follows `prefers-color-scheme`; a sun/moon toggle in the header overrides and is remembered in `localStorage` (try/catch). A tiny inline script in `app.html` applies the theme before paint (its CSP hash must be added).
+- **Mocha (dark) and Latte (light).** Default follows `prefers-color-scheme`; a sun/moon toggle in the header overrides and is remembered in `localStorage` (try/catch). Added 2026-12-09: resting the pointer on it (~500ms), a long press on touch, or ArrowDown opens a menu of Light / Dark / Browser; Browser clears the stored choice, and while it is active a click opens the menu instead of toggling. A tiny inline script in `app.html` applies the theme before paint (its CSP hash must be added).
 - Theme switch: the new theme spreads in a circle from the toggle (View Transitions API); instant without support or with reduced motion.
 - Theme propagates to Shiki (dual `catppuccin-latte`/`catppuccin-mocha`), Mermaid (re-render on switch), Giscus (Catppuccin themes), KaTeX (inherits color), and the simulation (palette update).
 - **Accent: Lavender**, each theme's own value (Mocha `#b4befe`, Latte `#7287fd`). Measured: Latte Lavender on Base is 2.81:1, so in both themes Lavender is never the only carrier of required contrast:
@@ -223,7 +223,10 @@ All **confirmed** by the user 2026-11-16 unless marked. Inspiration: refact0r.de
 
 - Header: nav and header links have no underline. "Abhay Bhat" (Fira Code) links home; **no "Home" link anywhere**. Nav links right, then the theme toggle. Sticky, solid background, 1px bottom border fades in after scrolling. Hides on scroll down (past its own height) and returns on scroll up (150ms); always shown at the top, while the menu is open, or when focus is inside it. Transparent over the simulation on the homepage.
 - Mobile (below ~50rem; was 44rem until the Random link, 2026-12-09): hamburger menu, **never wrapping links**. Built on `<details>` (works without JS); JS adds Escape, outside-click, close-on-navigate, focus handling. Opens as a full-width panel sliding down under the bar with links staggering in; the icon morphs to an X. The theme toggle stays in the bar.
-- Footer: one line — `© 2026 Abhay Bhat`, Licenses, RSS icon, source icon. On phones RSS/source are icon-only.
+- Footer: one line — `© 2026 Abhay Bhat`, Licenses, then RSS, Sitemap, Analytics (Umami share page), and Source icons (Sitemap and Analytics added 2026-12-09). On phones the icons are icon-only; the line wraps if needed.
+- Analytics (user decision 2026-12-09): self-hosted Umami at `umami.abhay7.dev`, cookieless, no consent banner. Config in `analytics` in `src/lib/site.js`; the root layout injects the tracker in `onMount` only when the hostname is `abhay7.dev` (never in dev/preview), with `data-domains` as a second guard. `umami.abhay7.dev` is in CSP `script-src` and `connect-src`. Prerendered 404 pages (no JS) are not tracked.
+- Header transparency (changed 2026-12-09): transparent at the top of every page (the simulation shows through), solid once scrolled or while the menu is open; previously only the homepage.
+- `wrangler.toml` (2026-12-09) holds the Pages project name (`abhay7-dev`, must match the dashboard), output dir, and compatibility date; build command and build variables stay in the dashboard. `_headers` marks `*.pages.dev` copies `noindex`.
 
 ### Motion
 
@@ -239,7 +242,7 @@ $1dimmed simulation. No nav repetition, no post/project lists.
 ### Simulation scaffold
 
 - Dimmed (faint cells, per-theme opacity) on every non-blog page, continuous across SPA navigation between them; never under `/blog`. A pause/play icon button is fixed bottom-right wherever it runs.
-- Entry `src/lib/simulation/simulation.js` (named so instead of `index.js`), dynamically imported in `onMount` of `src/lib/components/chrome/Background.svelte`. Exports `start(canvas, { palette, reducedMotion })` → controller `{ paused, setPaused(bool), setPalette(palette), stop() }`, or `null` if no 2D context (plain background). Handles DPR (cap 2; 1 on low power), resize, 60fps (30 on coarse-pointer / ≤ 4-core devices), pausing when hidden/offscreen, reduced-motion still frame (no pause button then), remembered pause state (`localStorage` `simulation-paused`), and cleanup.
+- Entry `src/lib/simulation/simulation.js` (named so instead of `index.js`), dynamically imported in `onMount` of `src/lib/components/chrome/Background.svelte`. Exports `start(canvas, { palette, reducedMotion })` → controller `{ paused, setPaused(bool), setPalette(palette), stop() }`, or `null` if no 2D context (plain background). Handles DPR (cap 2; 1 on low power), resize, 60fps (30 on coarse-pointer / ≤ 4-core devices), pausing when hidden/offscreen, reduced motion: starts paused with the play button shown (changed by the user 2026-12-09; a remembered choice wins), remembered pause state (`localStorage` `simulation-paused`), and cleanup.
 - The sketch to replace is `src/lib/simulation/sketch.js`: `setup({ width, height, palette })` returns state (called at start and on every resize); `draw(ctx, { state, t, dt, width, height, palette })` draws a frame in CSS pixels. Implements the Game of Life (see Background simulation); `spawn(state, { x, y })` handles clicks. `palette` is the current flavor from `src/lib/theme/catppuccin.js` (`palette.lavender.hex`, `palette.base.rgb`) and updates on theme change.
 - `verify` recognizes the simulation chunk by the string `simulation-paused` (Kit names chunks by hash) and fails if blog pages load it or if it is missing from the build.
 
@@ -255,7 +258,7 @@ $1dimmed simulation. No nav repetition, no post/project lists.
 - **New content type:** `src/content/projects/<slug>.svx`, validated at build time like the blog. Frontmatter: `title`, `description`, `date` (newest first), optional `images` (list; first is the thumbnail), `stack`, `links` (repo, live). Body = popup prose.
 - **No per-project pages.** Cards open a popup on `/projects`; no sitemap entries or OG cards per project.
 - Grid: 3 columns ≥ 64rem, 2 columns 40–64rem, horizontal rows below 40rem (4:3 thumbnail left, text right). Thumbnails 16:9, `object-fit: cover`. Missing images → a default 1200×675 Mocha card generated at build time with satori (never GitHub's OG image).
-- Popup: native `<dialog>` via `showModal()` (focus trap and return, Escape, scroll lock), ~96vw × 94vh desktop, full-screen mobile, 8px radius, Tabler X button, backdrop click closes. Opens by morphing the card into the dialog (View Transitions); fallback fade+scale; instant with reduced motion.
+- Popup: native `<dialog>` via `showModal()` (focus trap and return, Escape, scroll lock), ~96vw × 94vh desktop, full-screen mobile, 8px radius, Tabler X button, backdrop click closes. Opens by morphing the card into the dialog (View Transitions); the thumbnail glides into the carousel's first image (and back when closing on that image), a generated thumbnail fades with the card (2026-12-09); fallback fade+scale; instant with reduced motion.
 - Popup content: image carousel, title, Fira Code stack line, icon links, prose body.
 - Carousel: native CSS scroll-snap (no-JS swipe), no library (no Embla). JS adds Tabler chevron buttons, dots, arrow keys, and per-slide scroll progress as a CSS variable driving embla-style effects: neighbors scale 0.92 and opacity 0.4, image parallax ~10%.
 - URLs: opening pushes `/projects#<slug>` (back button closes); closing returns to `/projects`. Arriving at `/projects#<slug>` runs the route transition, smooth-scrolls to the card, waits ~150ms, then morphs it open.

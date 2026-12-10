@@ -7,11 +7,24 @@
 	import Footer from '#lib/components/chrome/Footer.svelte';
 	import Header from '#lib/components/chrome/Header.svelte';
 	import { routeTransitions } from '#lib/motion/route-transitions.js';
+	import { analytics } from '#lib/site.js';
 
 	let { children } = $props();
 	let main;
 
 	routeTransitions(() => main);
+
+	// Umami, on the live site only. It tracks SPA navigations itself; data-domains is a second
+	// guard should the script ever load elsewhere.
+	onMount(() => {
+		if (location.hostname !== analytics.host) return;
+		const script = document.createElement('script');
+		script.defer = true;
+		script.src = analytics.script;
+		script.dataset.websiteId = analytics.websiteId;
+		script.dataset.domains = analytics.host;
+		document.head.append(script);
+	});
 
 	// External http(s) links open in a new tab, wherever they come from (articles, components).
 	onMount(() => {

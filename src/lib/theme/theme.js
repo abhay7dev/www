@@ -12,17 +12,26 @@ export const currentTheme = () =>
 /** The Catppuccin flavor in effect, as `flavors.latte` / `flavors.mocha`. */
 export const currentPalette = () => flavors[themes[currentTheme()]];
 
-/** Pins the theme, remembers it, and tells listeners. */
-export function setTheme(theme) {
-	document.documentElement.dataset.theme = theme;
+/** The reader's choice: 'light', 'dark', or 'system' (follow the browser). */
+export const currentChoice = () => document.documentElement.dataset.theme ?? 'system';
+
+/** Applies and remembers a choice ('light', 'dark', or 'system'), and tells listeners. */
+export function setTheme(choice) {
+	const root = document.documentElement;
+	if (choice === 'system') delete root.dataset.theme;
+	else root.dataset.theme = choice;
 	try {
-		localStorage.setItem(KEY, theme);
+		if (choice === 'system') localStorage.removeItem(KEY);
+		else localStorage.setItem(KEY, choice);
 	} catch {
 		// Storage blocked: the choice lasts for this page only.
 	}
-	const color = flavors[themes[theme]].base.hex;
-	for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = color;
-	dispatchEvent(new CustomEvent('themechange', { detail: theme }));
+	// Each theme-color meta matches one color scheme; a pinned choice overrides both.
+	for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+		const theme = choice === 'system' ? (meta.media.includes('dark') ? 'dark' : 'light') : choice;
+		meta.content = flavors[themes[theme]].base.hex;
+	}
+	dispatchEvent(new CustomEvent('themechange', { detail: currentTheme() }));
 }
 
 /** Calls `callback(theme)` when the theme changes, by toggle or by the system. Returns cleanup. */

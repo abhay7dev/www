@@ -27,25 +27,53 @@
 	const dialogOf = (slug) => document.getElementById(slug);
 	const cardOf = (slug) => document.getElementById(`${slug}-card`);
 
-	// Morphs `from` into `to` while `update` swaps them; instant without support or motion.
-	function morph(from, to, update) {
-		if (!document.startViewTransition || !motion() || !from || !to) return update();
-		from.style.viewTransitionName = 'project';
+	// Runs `update` in a View Transition where each [name, from, to] pair morphs from one element
+	// into the other. Pairs missing an element are skipped; instant without support or motion.
+	function morph(pairs, update) {
+		pairs = pairs.filter(([, from, to]) => from && to);
+		if (!document.startViewTransition || !motion() || !pairs.length) return update();
+		for (const [name, from] of pairs) from.style.viewTransitionName = name;
 		const transition = document.startViewTransition(() => {
-			from.style.viewTransitionName = '';
+			for (const [, from] of pairs) from.style.viewTransitionName = '';
 			update();
-			to.style.viewTransitionName = 'project';
+			for (const [name, , to] of pairs) to.style.viewTransitionName = name;
 		});
-		transition.finished.finally(() => (to.style.viewTransitionName = ''));
+		transition.finished.finally(() => {
+			for (const [, , to] of pairs) to.style.viewTransitionName = '';
+		});
 	}
+
+	// The card's thumbnail glides into the carousel's first image (and back). Projects without
+	// images have only a generated thumbnail, which fades out with the card instead.
+	const thumbOf = (slug) => cardOf(slug)?.querySelector('.thumb img');
+	const slideOf = (dialog) => dialog.querySelector('.carousel .slide img');
 
 	function show(slug) {
 		const dialog = dialogOf(slug);
-		if (dialog && !dialog.open) morph(cardOf(slug), dialog, () => dialog.showModal());
+		if (!dialog || dialog.open) return;
+		const image = slideOf(dialog);
+		morph(
+			[
+				['project', cardOf(slug), dialog],
+				['project-image', image && thumbOf(slug), image]
+			],
+			() => dialog.showModal()
+		);
 	}
 	function hide(slug) {
 		const dialog = dialogOf(slug);
-		if (dialog?.open) morph(dialog, cardOf(slug), () => dialog.close());
+		if (!dialog?.open) return;
+		// Only glide back if the first image is the one showing, and on screen.
+		const track = dialog.querySelector('.carousel .track');
+		const atStart =
+			track && track.scrollLeft < 10 && dialog.querySelector('.dialog-scroll').scrollTop < 100;
+		morph(
+			[
+				['project', dialog, cardOf(slug)],
+				['project-image', atStart && slideOf(dialog), thumbOf(slug)]
+			],
+			() => dialog.close()
+		);
 	}
 
 	// page.state.project is the single source of truth: clicks, Escape, and back/forward all
@@ -383,8 +411,10 @@
 		margin-block-start: 0;
 	}
 
-	/* The card morphs into the dialog. Snapshots keep their aspect ratio (cropped, not stretched). */
-	:global(::view-transition-group(project)) {
+	/* The card's box grows into the dialog while their contents cross-fade (the old card
+	   leaves quickly so nothing looks stretched); the thumbnail glides into the carousel. */
+	:global(::view-transition-group(project)),
+	:global(::view-transition-group(project-image)) {
 		animation-duration: 350ms;
 		animation-timing-function: var(--ease-out);
 	}
@@ -393,6 +423,18 @@
 		height: 100%;
 		object-fit: cover;
 		object-position: top;
+	}
+	:global(::view-transition-old(project)) {
+		animation-duration: 120ms;
+	}
+	:global(::view-transition-old(project-image)),
+	:global(::view-transition-new(project-image)) {
+		height: 100%;
+		object-fit: cover;
+	}
+	/* Above the dialog's box while it grows. */
+	:global(::view-transition-group(project-image)) {
+		z-index: 1;
 	}
 	/* Without View Transitions: the dialog fades and scales in and out. */
 	@supports not (view-transition-name: none) {

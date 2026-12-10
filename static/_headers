@@ -9,3 +9,10 @@
 
 /_app/immutable/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Keep the *.pages.dev copies of the site out of search results (abhay7.dev is canonical).
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

@@ -65,13 +65,7 @@
 	});
 </script>
 
-<header
-	class="site-header"
-	class:hidden
-	class:scrolled
-	class:home={page.url.pathname === '/'}
-	bind:this={header}
->
+<header class="site-header" class:hidden class:scrolled bind:this={header}>
 	<div class="bar">
 		<a class="brand" href="/">Abhay</a>
 
@@ -136,7 +130,9 @@
 	.hidden:not(:focus-within) {
 		translate: 0 -100%;
 	}
-	.home {
+	/* At the top of any page the background simulation shows through; once content scrolls
+	   under the header (or the menu opens) it turns solid so text never overlaps the nav. */
+	.site-header:not(.scrolled, :has(details[open])) {
 		background: transparent;
 	}
 

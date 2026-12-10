@@ -14,9 +14,10 @@ const lowPower = () =>
 
 const readPaused = () => {
 	try {
-		return localStorage.getItem(PAUSED_KEY) === 'true';
+		const value = localStorage.getItem(PAUSED_KEY);
+		return value === null ? null : value === 'true';
 	} catch {
-		return false;
+		return null;
 	}
 };
 const writePaused = (paused) => {
@@ -44,7 +45,8 @@ export function start(canvas, { palette, reducedMotion }) {
 	let width = 0;
 	let height = 0;
 	let state;
-	let paused = readPaused();
+	// No remembered choice: paused when the reader prefers reduced motion, running otherwise.
+	let paused = readPaused() ?? reducedMotion;
 	let hidden = document.hidden;
 	let offscreen = false;
 	let raf = 0;
@@ -89,9 +91,9 @@ export function start(canvas, { palette, reducedMotion }) {
 		frame(dt);
 	}
 
-	// Runs only while visible, on screen, unpaused, and motion is allowed.
+	// Runs only while visible, on screen, and unpaused.
 	function update() {
-		const run = !reducedMotion && !paused && !hidden && !offscreen;
+		const run = !paused && !hidden && !offscreen;
 		if (run && !raf) {
 			last = 0;
 			raf = requestAnimationFrame(tick);

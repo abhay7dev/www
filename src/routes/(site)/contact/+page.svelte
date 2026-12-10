@@ -30,7 +30,7 @@
 			href: contact.x,
 			label: 'X',
 			detail: `@${handle(contact.x)}`,
-			color: 'var(--ctp-sky)',
+			color: 'var(--ctp-lavender)',
 			icon: IconBrandX
 		},
 		// Shown once supplied in site.js.

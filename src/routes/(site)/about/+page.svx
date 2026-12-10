@@ -29,13 +29,22 @@ Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed 
 
 Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur. Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur, vel illum qui dolorem eum fugiat quo voluptas nulla pariatur.
 
+# Meta
+
+- Source code: [abhay7dev/www](https://github.com/abhay7dev/www)
+- Analytics: [public dashboard](https://umami.abhay7.dev/share/NNUGMYShBivziSfx)
+- Tech stack: [SvelteKit](https://svelte.dev/docs/kit) and [mdsvex](https://github.com/pngwn/MDsveX), built with [Bun](https://bun.sh) and hosted on [Cloudflare Pages](https://pages.cloudflare.com)
+- Color scheme: [Catppuccin](https://catppuccin.com) (Mocha and Latte)
+- Fonts: [Fira Sans](https://github.com/mozilla/Fira) and [Fira Code](https://github.com/tonsky/FiraCode)
+- Previous versions: [V4](https://github.com/abhay7dev/abhay7dotdev-v4), [V3](https://github.com/abhay7dev/portfoliosite-v3), [V2](https://github.com/abhay7dev/mysite), [V1](https://github.com/abhay7dev/portfolio-site-old)
+
 # Friends
 
 <ul class="friends">
-	<li><a href="https://refact0r.dev/">refact0r</a></li>
+	<li><a href="https://refact0r.dev/">Yifan</a></li>
 	<li><a href="https://www.sameersahai.com/">Sameer</a></li>
 	<li><a href="https://daksh-g.github.io/Portfolio/">Daksh</a></li>
 	<li><a href="https://saachi.dev/">Saachi</a></li>
 </ul>
 
-This website was inspired heavily by [refact0r.dev](https://refact0r.dev/) and [jasoncameron.dev](https://jasoncameron.dev/).
+*This website was inspired heavily by [refact0r.dev](https://refact0r.dev/) and [jasoncameron.dev](https://jasoncameron.dev/).*

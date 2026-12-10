@@ -31,12 +31,17 @@ export default defineConfig({
 					'default-src': ['self'],
 					// Only X's widgets.js (on posts with an embed) runs third-party code. giscus is a
 					// bundled web component that only frames giscus.app (see frame-src).
-					'script-src': ['self', ...inlineScriptHashes, 'https://platform.twitter.com'],
+					'script-src': [
+						'self',
+						...inlineScriptHashes,
+						'https://platform.twitter.com',
+						'https://umami.abhay7.dev' // analytics, loaded only on abhay7.dev
+					],
 					// Shiki and Mermaid emit inline style attributes.
 					'style-src': ['self', 'unsafe-inline'],
 					'img-src': ['self', 'data:'],
 					'font-src': ['self'],
-					'connect-src': ['self'],
+					'connect-src': ['self', 'https://umami.abhay7.dev'],
 					'frame-src': [
 						'https://giscus.app',
 						'https://www.youtube-nocookie.com',

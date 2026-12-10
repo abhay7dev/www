@@ -47,3 +47,12 @@ export const giscus = {
 	category: 'Blog Post',
 	categoryId: 'DIC_kwDOVuu0_s4DLS81'
 };
+
+// Umami analytics (self-hosted, cookieless, so no consent banner). The tracker loads only on the
+// production host, never in dev or preview; `share` is the public dashboard linked in the footer.
+export const analytics = {
+	host: 'abhay7.dev',
+	script: 'https://umami.abhay7.dev/sh-stats.js',
+	websiteId: 'b1f41e37-2471-4fc8-a6f4-5e4ae807ddba',
+	share: 'https://umami.abhay7.dev/share/NNUGMYShBivziSfx'
+};

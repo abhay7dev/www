@@ -1,6 +1,8 @@
 // Route transitions: the current page's visible blocks fade out top to bottom, then the new
 // page's blocks rise in. The first page load gets the same entrance from CSS (app.css), which
-// works without JavaScript; the `navigated` class on <html> switches that off afterwards.
+// works without JavaScript; the `navigated` class on <html> switches that off afterwards. The
+// footer flies from where it sat to where it sits on the new page (down off screen when the new
+// page is long, up when it is short).
 import { onMount } from 'svelte';
 import { beforeNavigate, onNavigate } from '$app/navigation';
 
@@ -33,6 +35,19 @@ function enter(main) {
 			{ duration: 260, delay: Math.min(i, 8) * 40, easing: EASE_OUT, fill: 'backwards' }
 		)
 	);
+}
+
+/** Slides the footer from its old viewport position to its new one; off-screen ends are clamped
+ * to the bottom edge, so it flies out of or in from below the screen. */
+function flyFooter(footer, from) {
+	const to = footer.getBoundingClientRect().top;
+	const start = Math.min(from, innerHeight) - to;
+	const end = Math.min(innerHeight - to, 0);
+	if (Math.abs(start - end) < 2) return;
+	footer.animate([{ transform: `translateY(${start}px)` }, { transform: `translateY(${end}px)` }], {
+		duration: 400,
+		easing: EASE_OUT
+	});
 }
 
 /** Call once from the root layout with a getter for the <main> element. */
@@ -77,6 +92,8 @@ export function routeTransitions(getMain) {
 		);
 		return Promise.all(animations.map((a) => a.finished)).then(() => {
 			main.style.opacity = '0'; // hides the swap until the new blocks are animating
+			const footer = document.querySelector('.site-footer');
+			const footerTop = footer?.getBoundingClientRect().top;
 			const reset = () => {
 				animations.forEach((a) => a.cancel()); // elements that persist must not stay faded
 				main.style.opacity = '';
@@ -84,6 +101,7 @@ export function routeTransitions(getMain) {
 			navigation.complete.then(() => {
 				reset();
 				enter(main);
+				if (footer) flyFooter(footer, footerTop);
 			}, reset);
 		});
 	});

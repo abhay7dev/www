@@ -1,5 +1,6 @@
 <script>
 	import Head from '#lib/components/Head.svelte';
+	import KeyboardShortcuts from '#lib/components/KeyboardShortcuts.svelte';
 </script>
 
 <Head
@@ -37,6 +38,10 @@ Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit la
 - Color scheme: [Catppuccin](https://catppuccin.com) (Mocha and Latte)
 - Fonts: [Fira Sans](https://github.com/mozilla/Fira) and [Fira Code](https://github.com/tonsky/FiraCode)
 - Previous versions: [V4](https://github.com/abhay7dev/abhay7dotdev-v4), [V3](https://github.com/abhay7dev/portfoliosite-v3), [V2](https://github.com/abhay7dev/mysite), [V1](https://github.com/abhay7dev/portfolio-site-old)
+
+# Keyboard shortcuts
+
+<KeyboardShortcuts />
 
 # Friends
 

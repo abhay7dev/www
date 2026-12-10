@@ -604,6 +604,12 @@ main.loading::before {
 	white-space: nowrap;
 }
 
+/* The homepage's full-screen simulation (SimulationBackground.svelte): only the simulation and its controls
+   remain. Hidden, not removed, so nothing reflows and focus cannot land on the hidden page. */
+:root.simulation-only :is(.skip-link, .site-header, main, .site-footer) {
+	visibility: hidden;
+}
+
 /* Projects use the wide column for their grid. */
 main:has(> .project-grid) {
 	max-width: calc(var(--wide) + 2 * var(--gutter));

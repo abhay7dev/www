@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { inherit, place, setup, spawn, step } from './sketch.js';
+import { erase, inherit, key, place, setup, spawn, step } from './game-of-life.js';
 
 const grid = (cols, rows, alive) => {
 	const cells = new Uint8Array(cols * rows);
@@ -101,5 +101,30 @@ describe('click sparks', () => {
 		spawn(state, { x: 100, y: 100 });
 		expect(Math.max(...state.spark)).toBe(1);
 		expect(state.sparkLeft).toBeGreaterThan(0);
+	});
+
+	test('the single brush places one cell, only in full screen', () => {
+		const state = setup({ width: 80, height: 80 });
+		state.cells.fill(0);
+		expect(key(state, { key: 'T', repeat: false })).toBe(true);
+		expect(state.single).toBe(true);
+		spawn(state, { x: 20, y: 20, full: true });
+		expect(state.cells.reduce((a, b) => a + b)).toBe(1);
+		expect(state.cells[2 * state.cols + 2]).toBe(1);
+		spawn(state, { x: 60, y: 60 }); // outside full screen: a pattern, as always
+		expect(state.cells.reduce((a, b) => a + b)).toBeGreaterThan(2);
+		expect(key(state, { key: 'q', repeat: false })).toBe(false);
+	});
+
+	test('erase removes one cell and its spark; the brush survives a resize', () => {
+		const state = setup({ width: 80, height: 80 });
+		state.cells.fill(1);
+		state.spark.fill(1);
+		erase(state, { x: 20, y: 20 });
+		expect(state.cells[2 * state.cols + 2]).toBe(0);
+		expect(state.spark[2 * state.cols + 2]).toBe(0);
+		expect(state.cells.reduce((a, b) => a + b)).toBe(state.cells.length - 1);
+		state.single = true;
+		expect(setup({ width: 40, height: 40, prev: state }).single).toBe(true);
 	});
 });

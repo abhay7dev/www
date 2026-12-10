@@ -10,16 +10,19 @@
 	let list;
 	let hidden = $state(false);
 	let scrolled = $state(false);
-	let indicator = $state(null); // { x, width } of the current page's link
+	let indicator = $state({ x: 0, width: 0, gone: true }); // under the current page's link
 	let indicatorReady = $state(false);
 
 	const isCurrent = (href) =>
 		page.url.pathname === href || page.url.pathname.startsWith(`${href}/`);
 
-	// The Lavender bar sits under the current page's link and slides when it changes.
+	// The Lavender bar sits under the current page's link and slides when it changes. On a page
+	// outside the nav (home) it slides off to the left and fades, and comes back from there.
 	function measure() {
 		const link = list?.querySelector('[aria-current="page"]');
-		indicator = link ? { x: link.offsetLeft, width: link.offsetWidth } : null;
+		indicator = link
+			? { x: link.offsetLeft, width: link.offsetWidth, gone: false }
+			: { x: -16, width: 0, gone: true };
 	}
 
 	$effect(() => {
@@ -79,14 +82,13 @@
 					</li>
 				{/each}
 			</ul>
-			{#if indicator}
-				<span
-					class="indicator"
-					class:ready={indicatorReady}
-					style:translate="{indicator.x}px 0"
-					style:width="{indicator.width}px"
-				></span>
-			{/if}
+			<span
+				class="indicator"
+				class:ready={indicatorReady}
+				class:gone={indicator.gone}
+				style:translate="{indicator.x}px 0"
+				style:width="{indicator.width}px"
+			></span>
 		</nav>
 
 		<ThemeToggle />
@@ -194,7 +196,11 @@
 	.indicator.ready {
 		transition:
 			translate 300ms var(--ease-out),
-			width 300ms var(--ease-out);
+			width 300ms var(--ease-out),
+			opacity 300ms var(--ease-out);
+	}
+	.indicator.gone {
+		opacity: 0;
 	}
 
 	.menu {

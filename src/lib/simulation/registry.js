@@ -1,0 +1,49 @@
+// Adding a simulation: make a folder here (./<name>/) holding its sketch, its tests, and optionally
+// its panel, then add an entry below. Nothing else needs to change.
+//
+// Background simulations, in menu order; the first is the default. Each entry loads its sketch on
+// demand: a module exporting setup, draw, and spawn (e.g. ./game-of-life/game-of-life.js), and
+// optionally key and erase. An entry may also load a `panel`: a Svelte component shown only in
+// full screen (help, settings). It gets `simulation` (the controller; read `simulation.state`),
+// `revision` (bumped whenever a key changed the state: re-read it), and `onchange` (call it after
+// changing the state yourself); it may export `key(event)`, offered each key before the sketch.
+//
+// Pointer, in full screen: spawn gets `full: true`; a right click calls `erase(state, { x, y })`
+// instead of opening the context menu (sketches without erase keep the menu). Elements marked
+// `data-simulation-ui` never spawn or erase.
+//
+// Keys, in full screen only (homepage): Escape, F (leave full screen) and P (pause) are reserved;
+// every other key without Ctrl/Cmd/Alt goes to `key(state, event)`, including digits and arrows (the
+// site's own shortcuts are off in full screen). Return true to claim the key: its default is then
+// prevented and the board redrawn. Repeats and Shift are passed through; `event.repeat` and
+// `event.shiftKey` tell them apart. The draw call's `full` flag says whether it is full screen.
+// Turning keyboard shortcuts off on /about turns these off too (WCAG 2.1.4).
+export const simulations = [
+	{
+		id: 'life',
+		label: 'Game of Life',
+		load: () => import('./game-of-life/game-of-life.js'),
+		panel: () => import('./game-of-life/HelpPanel.svelte')
+	}
+];
+
+const KEY = 'simulation';
+
+/** The remembered simulation, or the first one when none (or an unknown one) is stored. */
+export function readSimulation() {
+	let id = null;
+	try {
+		id = localStorage.getItem(KEY);
+	} catch {
+		// Storage blocked: use the default.
+	}
+	return simulations.find((s) => s.id === id) ?? simulations[0];
+}
+
+export function writeSimulation(id) {
+	try {
+		localStorage.setItem(KEY, id);
+	} catch {
+		// Storage blocked: the choice lasts for this page only.
+	}
+}

@@ -35,7 +35,7 @@ Requires Bun ≥ 1.4.4 (production builds use exactly 1.4.4).
 - **Article images:** a folder named like the post, next to it (`<slug>/fig.png`), referenced as `![alt](./<slug>/fig.png "optional caption")`.
 - **Components for articles:** `src/lib/components/content/` (`Callout`, `Tabs`/`Tab`, `YouTube`, `Tweet`, `Interactive`); import them in the article's `<script>`.
 - **Site-wide static files:** `static/` (copied as-is, never processed).
-- **Simulation (not chosen yet):** write it in `src/lib/simulation/sketch.js` (`setup` + `draw`; the Catppuccin palette is passed in). `simulation.js` handles the canvas, timing, pausing, and theme.
+- **Simulations:** each lives in its own folder under `src/lib/simulation/` (the Game of Life is `game-of-life/`) and is listed in `src/lib/simulation/registry.js`, which documents the sketch contract (`setup`, `draw`, `spawn`, optional `key`, `erase`, and a full-screen `panel`). `runner.js` handles the canvas, timing, pausing, and theme.
 
 ## Licensing
 

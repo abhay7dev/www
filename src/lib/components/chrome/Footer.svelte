@@ -36,7 +36,7 @@
 		width: 100%;
 		max-width: var(--wide);
 		margin-inline: auto;
-		/* The bottom leaves room for the fixed corner button (pause, or contents on posts). */
+		/* The bottom leaves room for the fixed corner buttons (simulation controls, or contents on posts). */
 		padding: 3rem var(--gutter) 5rem;
 		font-family: var(--font-mono);
 		font-size: 0.875rem;

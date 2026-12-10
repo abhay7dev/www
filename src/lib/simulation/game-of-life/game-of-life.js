@@ -2,7 +2,8 @@
 // out (a short trail) instead of blinking, and a click spawns a random pattern where it lands.
 // Clicked patterns start bright green ("spark") and fade back to the dim Lavender of the rest;
 // cells born next to sparked cells inherit their spark, so a moving pattern stays green as it goes.
-// simulation.js owns the canvas, timing, sizing, pausing, theme, and click events.
+// ../runner.js owns the canvas, timing, sizing, pausing, theme, and pointer events; this file is the
+// sketch contract described in ../registry.js.
 //
 // `palette` is the current Catppuccin flavor (Latte in light mode, Mocha in dark), with every
 // color as `{ hex, rgb }`. It changes when the theme does, so it is read on every frame.
@@ -12,9 +13,11 @@ const GENERATION = 0.16; // seconds per generation
 const SEED_DENSITY = 0.12;
 // Cell opacity per theme: ordinary cells are a faint tint that keeps text legible; a freshly
 // clicked cell is bright. Latte's light background needs much more opacity to show the same.
+// `full` is the full-screen simulation, with no text to keep legible.
 const ALPHA = {
 	dark: { base: 0.045, spark: 0.55 },
-	light: { base: 0.16, spark: 0.75 }
+	light: { base: 0.16, spark: 0.75 },
+	full: { dark: { base: 0.5, spark: 0.95 }, light: { base: 0.6, spark: 1 } }
 };
 const FADE_IN = 3; // glow per second
 const FADE_OUT = 2.2;
@@ -174,15 +177,33 @@ export function setup({ width, height, prev }) {
 		glow,
 		spark,
 		sparkLeft: prev?.sparkLeft ?? 0, // seconds until every spark has faded; 0 skips spark work
+		single: prev?.single ?? false, // full-screen brush: one cell instead of a random pattern
 		next: new Uint8Array(cols * rows),
 		clock: 0,
 		generation: 0
 	};
 }
 
-/** Spawns a random, freshly sparked pattern at (x, y) in CSS pixels. */
-export function spawn(state, { x, y }) {
-	place(state, randomPattern(), Math.floor(x / CELL), Math.floor(y / CELL), Math.random, 1);
+/** Spawns a freshly sparked random pattern (or, in full screen with the single brush, one cell)
+ * at (x, y) in CSS pixels. */
+export function spawn(state, { x, y, full = false }) {
+	const pattern = full && state.single ? [[0, 0]] : randomPattern();
+	place(state, pattern, Math.floor(x / CELL), Math.floor(y / CELL), Math.random, 1);
+}
+
+/** Removes the cell at (x, y) in CSS pixels (right click in full screen); it fades out. */
+export function erase(state, { x, y }) {
+	const col = Math.min(state.cols - 1, Math.max(0, Math.floor(x / CELL)));
+	const row = Math.min(state.rows - 1, Math.max(0, Math.floor(y / CELL)));
+	state.cells[row * state.cols + col] = 0;
+	state.spark[row * state.cols + col] = 0;
+}
+
+/** Full-screen keys: T switches the click brush between random patterns and a single cell. */
+export function key(state, event) {
+	if (event.key.toLowerCase() !== 't' || event.repeat) return false;
+	state.single = !state.single;
+	return true;
 }
 
 const mixRgb = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(' ')})`;
@@ -192,7 +213,7 @@ const mixRgb = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t
  * clicked pattern while paused); with dt = 0 the board is drawn as is (reduced motion).
  * @param {CanvasRenderingContext2D} ctx
  */
-export function draw(ctx, { state, dt, width, height, palette, advance = true }) {
+export function draw(ctx, { state, dt, width, height, palette, advance = true, full = false }) {
 	const { cols, rows, glow } = state;
 
 	if (advance) state.clock += dt;
@@ -230,7 +251,8 @@ export function draw(ctx, { state, dt, width, height, palette, advance = true })
 	}
 
 	// The palette switches with the theme (inside the theme toggle's reveal); so does the opacity.
-	const alpha = palette.base.rgb[0] > 128 ? ALPHA.light : ALPHA.dark;
+	const flavor = palette.base.rgb[0] > 128 ? 'light' : 'dark';
+	const alpha = full ? ALPHA.full[flavor] : ALPHA[flavor];
 	ctx.clearRect(0, 0, width, height);
 	ctx.fillStyle = palette.lavender.hex;
 	for (const [level, indices] of buckets.entries()) {

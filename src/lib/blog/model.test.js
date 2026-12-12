@@ -196,6 +196,19 @@ describe('group tags', () => {
 		expect(archive.map((e) => [e.slug, e.tags])).toEqual([['g', ['r', 'archive']]]);
 	});
 
+	test('a group tagged documentation is a documentation set', () => {
+		const { groups } = build({
+			'docs/index.svx': { ...group, tags: ['documentation'] },
+			'docs/a.svx': post('2026-01-01'),
+			'plain/index.svx': group,
+			'plain/b.svx': post('2026-01-02')
+		});
+		expect(groups.map((g) => [g.name, g.docs])).toEqual([
+			['docs', true],
+			['plain', false]
+		]);
+	});
+
 	test('bad tags, and a pinned post in an archived group, fail the build', () => {
 		const tagged =
 			(tags, member = {}) =>
@@ -204,6 +217,32 @@ describe('group tags', () => {
 		expect(tagged('x')).toThrow('"tags"');
 		expect(tagged(['pinned', 'archive'])).toThrow('both');
 		expect(tagged(['archive'], { tags: ['pinned'] })).toThrow('pinned post');
+	});
+});
+
+describe('hidden', () => {
+	test('a hidden post, with its assets, is ignored, and is not even validated', () => {
+		const { posts, listing } = build({
+			'live.svx': post('2026-01-01'),
+			'secret.svx': { tags: ['hidden'] }, // no title, date, or description: still fine
+			'secret/figure.png': undefined,
+			'g/index.svx': group,
+			'g/shown.svx': post('2026-01-02'),
+			'g/gone.svx': post('2099-01-01', { tags: ['hidden'], title: 'gone' }) // future date ignored
+		});
+		expect(posts.map((p) => p.slug)).toEqual(['shown', 'live']);
+		expect(listing.find((e) => e.slug === 'g').posts.map((p) => p.slug)).toEqual(['shown']);
+	});
+
+	test('a hidden group is ignored with all its posts, and frees its names', () => {
+		const { groups, posts } = build({
+			'g/index.svx': { ...group, tags: ['documentation', 'hidden'] },
+			'g/a.svx': post('2026-01-01'),
+			'g/a/figure.png': undefined,
+			'a.svx': post('2026-01-02') // same slug as the hidden group's post: no collision
+		});
+		expect(groups).toEqual([]);
+		expect(posts.map((p) => p.url)).toEqual(['/blog/a']);
 	});
 });
 

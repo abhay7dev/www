@@ -7,6 +7,11 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 export const ARCHIVE_TAG = 'archive';
 // Posts with this tag go first in /blog, with a colored border.
 export const PINNED_TAG = 'pinned';
+// A post with this tag (or a group, on its index.svx) is ignored entirely, in dev and production:
+// no page, listing, feed, sitemap, OG card, or redirect, and its fields are not validated.
+export const HIDDEN_TAG = 'hidden';
+// A group with this tag is a documentation set: its posts show a list of the group's pages.
+export const DOCS_TAG = 'documentation';
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const RESERVED_SLUGS = new Set(['index', '404']);
 // `toc` is added by the Markdown pipeline, not written by authors.
@@ -133,6 +138,24 @@ export function classify(files) {
 	return { posts, groups };
 }
 
+const isHidden = (meta) => Array.isArray(meta?.tags) && meta.tags.includes(HIDDEN_TAG);
+
+/**
+ * Drops hidden files with everything that belongs to them: a post's asset folder, or a whole group
+ * (its posts and their assets) when the group's index.svx is hidden.
+ */
+function withoutHidden(files, metadata) {
+	const prefixes = files
+		.filter((file) => file.endsWith('.svx') && isHidden(metadata[file]))
+		.map((file) =>
+			file.endsWith('/index.svx') ? file.slice(0, -'index.svx'.length) : file.slice(0, -4)
+		);
+	return files.filter(
+		(file) =>
+			!prefixes.some((p) => file === `${p}.svx` || file.startsWith(p.endsWith('/') ? p : `${p}/`))
+	);
+}
+
 function newestFirst(a, b) {
 	const [x, y] = [`${a.date}T${a.time}`, `${b.date}T${b.time}`];
 	if (x !== y) return x < y ? 1 : -1;
@@ -183,7 +206,7 @@ function validatePost({ source, slug, group }, meta, today) {
  *   `metadata` is keyed by the same relative paths as `files`; `today` is `YYYY-MM-DD` (UTC).
  */
 export function buildIndex({ files, metadata, today, includeDrafts }) {
-	const classified = classify([...files].sort());
+	const classified = classify(withoutHidden(files, metadata).sort());
 
 	const names = new Map();
 	const claim = (name, source) => {
@@ -225,6 +248,7 @@ export function buildIndex({ files, metadata, today, includeDrafts }) {
 			// Display order only: the group's date and previous/next links do not depend on it.
 			posts: reverse ? members.toReversed() : members,
 			tags,
+			docs: tags.includes(DOCS_TAG),
 			// Archived by its own tag, or once every one of its visible posts is.
 			archived: archivedByTag || members.every((post) => post.archived),
 			pinned

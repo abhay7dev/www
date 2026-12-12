@@ -16,9 +16,14 @@
 	// away: the page is one the simulation never runs on (the blog): play the exit, then call
 	// onleft so the layout removes this component. Back before that, the entrance plays again.
 	let { home = false, away = false, onleft = () => {} } = $props();
-	let canvas;
+	// Two stacked canvases: the running simulation draws on one; while switching, the previous one
+	// plays its exit on the other as the new one builds.
+	const canvases = [];
+	let layer = 0; // the running simulation's canvas
+	let outgoing = null; // the previous simulation, still playing its exit
 	const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-	let simulation = $state(null); // the runner's controller
+	// raw: a deep $state would proxy the controller, and left() compares it with the runner it got.
+	let simulation = $state.raw(null); // the runner's controller
 	let paused = $state(false);
 	let chosen = $state(null); // id of the running simulation
 	let full = $state(false); // full-screen simulation (homepage only)
@@ -37,16 +42,30 @@
 		// The homepage's first load fades the background in after the name types out (1.1s, see the
 		// style below): hold the clock until then so an entrance (the Space Needle building) is seen.
 		const firstHome = home && !document.documentElement.classList.contains('navigated');
-		const delay = firstHome && !simulation ? 1000 : 0;
-		simulation?.stop();
-		simulation = start(canvas, {
+		const previous = simulation;
+		const delay = firstHome && !previous ? 1000 : 0;
+		// A quick switch back cuts short an exit still playing on the other canvas.
+		outgoing?.stop();
+		outgoing = null;
+		const target = previous ? 1 - layer : layer;
+		const runner = start(canvases[target], {
 			sketch,
 			palette: currentPalette(),
 			reducedMotion: reduced(),
 			delay,
-			onLeft: () => onleft()
+			onLeft: () => left(runner)
 		});
-		if (!simulation) return onleft(); // no canvas: nothing to play
+		if (!runner) {
+			previous?.stop();
+			simulation = null;
+			return onleft(); // no canvas: nothing to play
+		}
+		if (previous) {
+			outgoing = previous;
+			previous.setLeaving(true); // its exit plays while this one builds
+		}
+		layer = target;
+		simulation = runner;
 		simulation.setRoom(room);
 		simulation.setLeaving(away);
 		paused = simulation.paused; // starts paused under reduced motion; the reader can play it
@@ -125,10 +144,19 @@
 			mainResize.disconnect();
 			removeEventListener('resize', measure);
 			simulation?.stop();
+			outgoing?.stop();
 			removeEventListener('keydown', onkeydown, { capture: true });
 			document.documentElement.classList.remove('simulation-only');
 		};
 	});
+
+	/** A simulation has finished its exit: the running one when leaving for the blog, else the
+	 * previous one after a switch. */
+	function left(runner) {
+		if (runner === simulation) return onleft();
+		runner.stop();
+		if (outgoing === runner) outgoing = null;
+	}
 
 	/** Offers a full-screen key to the simulation: its panel first, then its sketch. */
 	function offer(event) {
@@ -178,7 +206,8 @@
 	aria-hidden="true"
 	out:fade|global={{ duration: reduced() ? 0 : 400 }}
 >
-	<canvas bind:this={canvas}></canvas>
+	<canvas bind:this={canvases[0]}></canvas>
+	<canvas bind:this={canvases[1]}></canvas>
 </div>
 
 {#if simulation}
@@ -207,6 +236,8 @@
 		animation: background-in 800ms var(--ease-out) backwards;
 	}
 	canvas {
+		position: absolute;
+		inset: 0;
 		display: block;
 		width: 100%;
 		height: 100%;

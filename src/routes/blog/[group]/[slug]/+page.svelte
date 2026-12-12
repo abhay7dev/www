@@ -11,5 +11,6 @@
 		back={data.back}
 		prev={data.prev}
 		next={data.next}
+		docs={data.docs}
 	/>
 {/key}

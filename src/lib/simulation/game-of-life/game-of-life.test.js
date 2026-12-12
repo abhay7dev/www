@@ -140,4 +140,26 @@ describe('click sparks', () => {
 		draw(ctx, { ...options, dt: 0, full: false, reducedMotion: true });
 		expect(state.fullness).toBe(0);
 	});
+
+	test('the board builds from the bottom up, and is taken down from the top while leaving', () => {
+		const state = setup({ width: 80, height: 80 });
+		state.cells.fill(1);
+		state.glow.fill(1);
+		const ctx = new Proxy({}, { get: (_, name) => (name === 'globalAlpha' ? 1 : () => {}) });
+		const options = { state, width: 80, height: 80, palette: flavors.mocha, advance: false };
+		expect(draw(ctx, { ...options, dt: 0.7 })).toBe(true); // halfway
+		const top = Math.max(...state.threshold.slice(0, state.cols));
+		const bottom = Math.min(...state.threshold.slice(-state.cols));
+		expect(bottom).toBeLessThan(state.reveal); // the bottom row has started…
+		expect(Math.min(...state.threshold.slice(0, state.cols))).toBeGreaterThan(bottom); // …before the top
+		while (draw(ctx, { ...options, dt: 0.1 }));
+		expect(state.reveal).toBe(1);
+		expect(top).toBeLessThan(1);
+		let frames = 0;
+		while (draw(ctx, { ...options, dt: 0.1, leaving: true })) frames++;
+		expect(state.reveal).toBe(0);
+		expect(frames).toBeGreaterThan(5);
+		draw(ctx, { ...options, dt: 0, reducedMotion: true });
+		expect(state.reveal).toBe(1);
+	});
 });

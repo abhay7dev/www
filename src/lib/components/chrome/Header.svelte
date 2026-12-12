@@ -1,5 +1,5 @@
 <script>
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { nav } from '#lib/site.js';
@@ -10,6 +10,7 @@
 	let list;
 	let hidden = $state(false);
 	let scrolled = $state(false);
+	let closing = $state(false); // the menu's exit is playing
 	let indicator = $state({ x: 0, width: 0, gone: true }); // under the current page's link
 	let indicatorReady = $state(false);
 
@@ -30,8 +31,30 @@
 		measure();
 	});
 
+	// The menu covers the screen; closing plays its exit (.closing) before the <details> closes.
+	// It waits for whatever animations are running, so it can never be left open (with the page
+	// unable to scroll) if none run.
+	async function closeMenu() {
+		if (!menu?.open || closing) return;
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return (menu.open = false);
+		closing = true;
+		await tick();
+		const panel = menu.querySelector('.menu-panel');
+		const exits = [panel, ...panel.querySelectorAll('li')].flatMap((el) => el.getAnimations());
+		await Promise.allSettled(exits.map((animation) => animation.finished));
+		closing = false;
+		menu.open = false;
+	}
+
+	// A second tap on the button closes with the transition instead of the browser's instant toggle.
+	function onSummaryClick(event) {
+		if (!menu.open) return;
+		event.preventDefault();
+		closeMenu();
+	}
+
 	afterNavigate(() => {
-		if (menu) menu.open = false;
+		closeMenu();
 		hidden = false;
 	});
 
@@ -47,11 +70,11 @@
 		};
 		const onKey = (event) => {
 			if (event.key !== 'Escape' || !menu.open) return;
-			menu.open = false;
+			closeMenu();
 			menu.querySelector('summary').focus();
 		};
 		const onPointer = (event) => {
-			if (menu.open && !menu.contains(event.target)) menu.open = false;
+			if (menu.open && !menu.contains(event.target)) closeMenu();
 		};
 		const resize = new ResizeObserver(measure); // web fonts change link widths
 		resize.observe(list);
@@ -93,8 +116,8 @@
 
 		<ThemeToggle />
 
-		<details class="menu" bind:this={menu}>
-			<summary class="icon-button" aria-label="Menu">
+		<details class="menu" class:closing bind:this={menu}>
+			<summary class="icon-button" aria-label="Menu" onclick={onSummaryClick}>
 				<span class="burger" aria-hidden="true"><span></span><span></span><span></span></span>
 			</summary>
 			<nav class="menu-panel" aria-label="Primary">
@@ -254,26 +277,32 @@
 	.burger span:nth-child(3) {
 		bottom: 0;
 	}
-	[open] .burger span:nth-child(1) {
+	[open]:not(.closing) .burger span:nth-child(1) {
 		translate: 0 calc(0.375rem - 0.75px);
 		rotate: 45deg;
 	}
-	[open] .burger span:nth-child(2) {
+	[open]:not(.closing) .burger span:nth-child(2) {
 		opacity: 0;
 	}
-	[open] .burger span:nth-child(3) {
+	[open]:not(.closing) .burger span:nth-child(3) {
 		translate: 0 calc(-0.375rem + 0.75px);
 		rotate: -45deg;
 	}
 
+	/* Full screen under the bar; the page behind it does not scroll while it is open. */
 	.menu-panel {
 		position: absolute;
 		inset-inline: 0;
 		top: 100%;
-		padding: 0.5rem var(--gutter) 1.5rem;
+		height: 100dvh; /* past the bottom edge, so nothing peeks below; the page cannot scroll */
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		padding: 1rem var(--gutter) 2rem;
 		background: var(--bg);
-		border-block-end: 1px solid var(--border);
-		animation: panel 250ms var(--ease-out);
+		animation: panel 300ms var(--ease-out);
+	}
+	:global(:root:has(.menu[open])) {
+		overflow: hidden;
 	}
 	.menu-panel ul {
 		margin: 0;
@@ -289,7 +318,7 @@
 		display: block;
 		padding-block: 0.625rem;
 		font-family: var(--font-mono);
-		font-size: 1.5rem;
+		font-size: clamp(1.75rem, 8vw, 2.25rem);
 		color: var(--text-muted);
 	}
 	.menu-panel a[aria-current='page'] {
@@ -301,6 +330,28 @@
 		}
 		to {
 			clip-path: inset(0);
+		}
+	}
+	/* Closing: the links drop away top first, then the panel rolls back up under the bar. */
+	.closing .menu-panel {
+		animation: panel-out 260ms ease-in 60ms forwards;
+	}
+	.closing .menu-panel li {
+		animation: drop 160ms ease-in forwards;
+		animation-delay: calc(var(--i) * 25ms);
+	}
+	@keyframes panel-out {
+		from {
+			clip-path: inset(0);
+		}
+		to {
+			clip-path: inset(0 0 100% 0);
+		}
+	}
+	@keyframes drop {
+		to {
+			opacity: 0;
+			translate: 0 -0.5rem;
 		}
 	}
 </style>

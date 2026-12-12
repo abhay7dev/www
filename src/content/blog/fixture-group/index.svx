@@ -1,6 +1,7 @@
 ---
 title: Fixture group
 description: Test fixture group landing page. Not real content.
+tags: [archive]
 ---
 
 FIXTURE: group landing page body.

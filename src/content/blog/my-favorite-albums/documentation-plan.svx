@@ -2,7 +2,7 @@
 title: Documentation Plan
 date: 2026-10-23
 description: "The audience, proposed documentation set, and schedule for the My Favorite Albums documentation."
-tags: [documentation, r]
+tags: [documentation, r, hidden]
 ---
 
 # MyFavoriteAlbums

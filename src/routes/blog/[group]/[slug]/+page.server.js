@@ -22,6 +22,8 @@ export function load({ params }) {
 		source: post.source,
 		back: { title: group.title, url: group.url },
 		prev: link(members[i + 1]),
-		next: link(members[i - 1])
+		next: link(members[i - 1]),
+		// A documentation group lists all its pages, in its display order, beside each one.
+		docs: group.docs ? { title: group.title, url: group.url, pages: group.posts.map(link) } : null
 	};
 }

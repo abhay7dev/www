@@ -13,7 +13,7 @@ const FIELDS = new Set([
 	'draft',
 	'toc'
 ]);
-const LINKS = new Set(['repo', 'live']);
+const LINKS = new Set(['repo', 'live', 'devpost']);
 // Formats enhanced-img can process (SVG screenshots are not supported).
 const RASTER = /\.(avif|gif|heif|jpeg|jpg|png|tiff|webp)$/i;
 
@@ -39,15 +39,15 @@ function validateStack(stack = [], source) {
 
 function validateLinks(links = {}, source) {
 	if (links === null || typeof links !== 'object' || Array.isArray(links)) {
-		fail(source, '"links" must be { repo, live }');
+		fail(source, '"links" must be { repo, live, devpost }');
 	}
 	for (const [key, url] of Object.entries(links)) {
-		if (!LINKS.has(key)) fail(source, `unknown link "${key}" (use repo or live)`);
+		if (!LINKS.has(key)) fail(source, `unknown link "${key}" (use repo, live, or devpost)`);
 		if (typeof url !== 'string' || !URL.canParse(url) || new URL(url).protocol !== 'https:') {
 			fail(source, `link "${key}" must be an https URL`);
 		}
 	}
-	return { repo: links.repo ?? null, live: links.live ?? null };
+	return Object.fromEntries([...LINKS].map((key) => [key, links[key] ?? null]));
 }
 
 /**

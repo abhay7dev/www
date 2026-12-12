@@ -21,6 +21,13 @@ const ALPHA = {
 };
 const FADE_IN = 3; // glow per second
 const FULLNESS_FADE = 0.5; // seconds to brighten into (or dim out of) full screen
+// Coming into sight the board builds from the bottom up with a ragged edge, and leaving it is
+// taken down from the top (like the Space Needle): each cell shows once `reveal` passes its
+// threshold, which rises up the screen with some noise.
+const BUILD = 1.4; // seconds to build the board
+const UNBUILD = 0.9; // seconds to take it down
+const RAGGED = 0.35; // share of the threshold that is noise
+const SOFT = 0.08; // reveal over which a cell fades in
 const FADE_OUT = 2.2;
 const SPARK_FADE = 2.5; // seconds for a click's green to fade back to Lavender
 const LEVELS = 6; // ordinary cells are drawn in this many alpha steps, one fill per step
@@ -180,10 +187,22 @@ export function setup({ width, height, prev }) {
 		sparkLeft: prev?.sparkLeft ?? 0, // seconds until every spark has faded; 0 skips spark work
 		single: prev?.single ?? false, // full-screen brush: one cell instead of a random pattern
 		fullness: prev?.fullness ?? 0, // 0 faint tint … 1 full strength, eased on the switch
+		reveal: prev?.reveal ?? 0, // 0 nothing shown … 1 the whole board
+		threshold: thresholds(cols, rows),
 		next: new Uint8Array(cols * rows),
 		clock: 0,
 		generation: 0
 	};
+}
+
+// Low at the bottom, high at the top, with noise: the order cells appear in.
+function thresholds(cols, rows) {
+	const values = new Float32Array(cols * rows);
+	for (let i = 0; i < values.length; i++) {
+		const up = 1 - Math.floor(i / cols) / Math.max(1, rows - 1);
+		values[i] = ((1 - RAGGED) * up + RAGGED * Math.random()) * (1 - SOFT);
+	}
+	return values;
 }
 
 /** Spawns a freshly sparked random pattern (or, in full screen with the single brush, one cell)
@@ -217,7 +236,14 @@ const mixRgb = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t
  */
 export function draw(ctx, options) {
 	const { state, dt, width, height, palette, advance = true, full = false } = options;
-	const { cols, rows, glow } = state;
+	const { leaving, reducedMotion } = options;
+	const { cols, rows, glow, threshold } = state;
+
+	// Building up or taking down runs even while paused (the runner plays its frames).
+	const speed = leaving ? -1 / UNBUILD : 1 / BUILD;
+	if (reducedMotion) state.reveal = leaving ? 0 : 1;
+	else state.reveal = Math.min(1, Math.max(0, state.reveal + dt * speed));
+	const shown = (i) => Math.min(1, Math.max(0, (state.reveal - threshold[i]) / SOFT));
 
 	if (advance) state.clock += dt;
 	while (state.clock >= GENERATION) {
@@ -248,15 +274,16 @@ export function draw(ctx, options) {
 		const g = cells[i] ? Math.min(1, glow[i] + dt * FADE_IN) : Math.max(0, glow[i] - dt * FADE_OUT);
 		glow[i] = g;
 		const s = sparking ? (spark[i] = Math.max(0, spark[i] - cool)) : 0;
-		if (g <= 0.02) continue;
+		const v = g * shown(i);
+		if (v <= 0.02) continue;
 		if (s > 0.002) sparked.push(i);
-		else buckets[Math.min(LEVELS - 1, Math.floor(g * LEVELS))].push(i);
+		else buckets[Math.min(LEVELS - 1, Math.floor(v * LEVELS))].push(i);
 	}
 
 	// The palette switches with the theme (inside the theme toggle's reveal); so does the opacity.
 	const flavor = palette.base.rgb[0] > 128 ? 'light' : 'dark';
 	// Entering or leaving full screen, the cells brighten or dim over FULLNESS_FADE seconds.
-	const fade = options.reducedMotion ? 1 : dt / FULLNESS_FADE;
+	const fade = reducedMotion ? 1 : dt / FULLNESS_FADE;
 	state.fullness += Math.max(-fade, Math.min(fade, +full - state.fullness));
 	const [dim, bright] = [ALPHA[flavor], ALPHA.full[flavor]];
 	const alpha = {
@@ -276,10 +303,13 @@ export function draw(ctx, options) {
 		// Smoothstep: the fade lingers near bright green and settles gently into Lavender.
 		const s = spark[i] * spark[i] * (3 - 2 * spark[i]);
 		ctx.fillStyle = mixRgb(palette.lavender.rgb, palette.green.rgb, s);
-		ctx.globalAlpha = glow[i] * (alpha.base + (alpha.spark - alpha.base) * s);
+		ctx.globalAlpha = glow[i] * shown(i) * (alpha.base + (alpha.spark - alpha.base) * s);
 		ctx.fillRect((i % cols) * CELL, Math.floor(i / cols) * CELL, CELL - 1, CELL - 1);
 	}
 	ctx.globalAlpha = 1;
+	// Unfinished: still building or taking down, or brightening/dimming for full screen.
+	if (leaving) return state.reveal > 0;
+	return state.reveal < 1 || state.fullness !== +full;
 }
 
 const rect = (ctx, i, cols) =>

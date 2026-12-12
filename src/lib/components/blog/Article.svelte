@@ -5,6 +5,7 @@
 	import IconArrowLeft from '@tabler/icons-svelte-runes/icons/arrow-left';
 	import Head from '#lib/components/Head.svelte';
 	import Comments from './Comments.svelte';
+	import DocsNav from './DocsNav.svelte';
 	import PostNav from './PostNav.svelte';
 	import Tags from './Tags.svelte';
 	import Toc from './Toc.svelte';
@@ -14,12 +15,14 @@
 
 	// back: the group for grouped posts; standalone posts go back to the blog.
 	// prev/next: neighbors in the post's group (null for standalone posts).
+	// docs: the group's pages when the group is a documentation set (DocsNav), else null.
 	let {
 		post,
 		content: Content,
 		back = { title: 'Blog', url: '/blog' },
 		prev = null,
-		next = null
+		next = null,
+		docs = null
 	} = $props();
 	let article;
 	let body;
@@ -60,7 +63,7 @@
 	modified={post.updated}
 />
 
-<article class="article" bind:this={article}>
+<article class="article" class:has-docs={docs} bind:this={article}>
 	<header class="article-header">
 		<a class="back-link" href={back.url}>
 			<IconArrowLeft size={16} stroke={1.75} aria-hidden="true" /><Title text={back.title} />
@@ -76,6 +79,10 @@
 		<p class="lede">{post.description}</p>
 		<Tags tags={post.tags} />
 	</header>
+
+	{#if docs}
+		<DocsNav {docs} current={post.url} />
+	{/if}
 
 	{#if post.toc.length}
 		<Toc items={post.toc} />

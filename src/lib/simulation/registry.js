@@ -24,6 +24,10 @@
 // `draw` returns true while an animation of its own (an entrance, that switch) is unfinished:
 // the runner then keeps drawing frames, with `advance: false`, even while paused. Pausing stops
 // the simulation, not those.
+//
+// Entrances and exits: a sketch builds itself in on start, and takes itself down while `leaving`
+// is true (switching simulations, going to the blog), returning true from draw until done. On a
+// switch the previous simulation's exit plays on a second canvas while the new one builds.
 // Turning keyboard shortcuts off on /about turns these off too (WCAG 2.1.4).
 export const simulations = [
 	{

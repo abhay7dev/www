@@ -6,6 +6,7 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import IconCode from '@tabler/icons-svelte-runes/icons/code';
+	import IconTrophy from '@tabler/icons-svelte-runes/icons/trophy';
 	import IconWorld from '@tabler/icons-svelte-runes/icons/world';
 	import IconX from '@tabler/icons-svelte-runes/icons/x';
 	import Head from '#lib/components/Head.svelte';
@@ -205,7 +206,7 @@
 								{#each stack as item (item)}<li>{item}</li>{/each}
 							</ul>
 						{/if}
-						{#if links.repo || links.live}
+						{#if links.repo || links.live || links.devpost}
 							<p class="links">
 								{#if links.repo}
 									<a href={links.repo}
@@ -215,6 +216,11 @@
 								{#if links.live}
 									<a href={links.live}
 										><IconWorld size={18} stroke={1.75} aria-hidden="true" />Website</a
+									>
+								{/if}
+								{#if links.devpost}
+									<a href={links.devpost}
+										><IconTrophy size={18} stroke={1.75} aria-hidden="true" />Devpost</a
 									>
 								{/if}
 							</p>

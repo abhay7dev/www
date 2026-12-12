@@ -28,7 +28,7 @@ describe('projects', () => {
 			['x.svx', 'x/shot.png']
 		);
 		expect(p.images).toEqual([{ src: 'x/shot.png', alt: 'A shot' }]);
-		expect(p.links).toEqual({ repo: 'https://example.com/x', live: null });
+		expect(p.links).toEqual({ repo: 'https://example.com/x', live: null, devpost: null });
 		expect(p.stack).toEqual(['Svelte']);
 	});
 
@@ -37,6 +37,8 @@ describe('projects', () => {
 		['missing alt text', { images: [{ src: 'shot.png' }] }, /images\[\]\.alt/],
 		['an SVG image', { images: [{ src: 'shot.svg', alt: 'A' }] }, /raster/],
 		['a non-https link', { links: { repo: 'http://example.com' } }, /https/],
+		['a non-https Devpost link', { links: { devpost: 'http://devpost.com/x' } }, /https/],
+		['an unknown link', { links: { blog: 'https://example.com' } }, /unknown link/],
 		['an unknown link', { links: { docs: 'https://example.com' } }, /unknown link/],
 		['an unknown field', { tags: [] }, /unknown frontmatter/],
 		['a future date', { date: '2027-01-01' }, /future/]

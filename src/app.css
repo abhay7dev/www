@@ -650,7 +650,7 @@ main:has(.article) {
 	.article > :not(.toc-side) {
 		grid-column: 1;
 	}
-	.toc-inline,
+	.toc-inline:not(.docs-inline),
 	.toc-float,
 	.toc-popover {
 		display: none;
@@ -665,6 +665,85 @@ main:has(.article) {
 		max-height: calc(100vh - 2rem);
 		transition: top 150ms var(--ease-out);
 		overflow-y: auto;
+	}
+}
+
+/* Documentation groups (DocsNav): the group's pages. Below 80rem, a "Page n of m" dropdown that
+   shares the inline TOC's look; from 80rem, a sticky list left of the article (the TOC stays
+   on the right), with the current page marked like the TOC's active section. */
+.docs-side {
+	display: none;
+}
+.docs-current {
+	margin-inline-start: 0.75rem;
+	font-weight: 400;
+	color: var(--text);
+}
+.docs-inline li + li {
+	margin: 0;
+}
+.docs-inline a,
+.docs-side a {
+	display: block;
+	padding-block: 0.25rem;
+	color: var(--text-muted);
+	background: none;
+	transition: color var(--duration) var(--ease-out);
+}
+.docs-inline a:is(:hover, [aria-current]),
+.docs-side a:is(:hover, [aria-current]) {
+	color: var(--text);
+}
+.docs-inline ol,
+.docs-side ol {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+@media (min-width: 80rem) {
+	:root:has(.site-header:not(.hidden)) .docs-side {
+		top: calc(var(--header-height) + 1rem);
+	}
+	.article.has-docs {
+		grid-template-columns: 13rem minmax(0, var(--measure)) 13rem;
+	}
+	.article.has-docs > :not(.toc-side, .docs-side) {
+		grid-column: 2;
+	}
+	.article.has-docs > .toc-side {
+		grid-column: 3;
+	}
+	.docs-inline {
+		display: none;
+	}
+	.docs-side {
+		display: block;
+		grid-column: 1;
+		grid-row: 1 / span 4;
+		position: sticky;
+		top: 1rem;
+		align-self: start;
+		max-height: calc(100vh - 2rem);
+		overflow-y: auto;
+		font-size: 0.875rem;
+		line-height: 1.4;
+		transition: top 150ms var(--ease-out);
+	}
+	.docs-side .docs-title {
+		margin-block-end: 0.75rem;
+		padding: 0;
+		font-family: var(--font-mono);
+		font-weight: 600;
+		color: var(--text-muted);
+	}
+	.docs-side ol {
+		padding-inline-start: 0.875rem;
+		border-inline-start: 1px solid var(--border);
+	}
+	/* The current page: the TOC marker's Lavender bar (DocsNav slides it), over the list's
+	   rule; the sticky nav anchors it. */
+	.docs-side .docs-marker {
+		left: -0.5px;
 	}
 }
 

@@ -2,7 +2,9 @@
 // page's blocks rise in. The first page load gets the same entrance from CSS (app.css), which
 // works without JavaScript; the `navigated` class on <html> switches that off afterwards. The
 // footer flies from where it sat to where it sits on the new page (down off screen when the new
-// page is long, up when it is short).
+// page is long, up when it is short). A documentation page list (DocsNav) has its own motion:
+// it stays put between pages of its set, and otherwise its rows cascade in from, or out to, the
+// left, with the current-page marker riding along.
 import { onMount } from 'svelte';
 import { beforeNavigate, onNavigate } from '$app/navigation';
 
@@ -17,13 +19,41 @@ const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').match
 const blocksOf = (main) =>
 	[...main.querySelectorAll(BLOCKS)].filter(
 		(el) =>
-			!el.matches('article, .article-body, .post-list, .project-grid') && el.getClientRects().length
+			// The documentation page list moves on its own (see docsPartsOf).
+			!el.matches('article, .article-body, .post-list, .project-grid, .docs-side') &&
+			el.getClientRects().length
 	);
 
 const inView = (el) => {
 	const { top, bottom } = el.getBoundingClientRect();
 	return bottom > 0 && top < innerHeight;
 };
+
+// The documentation page list's parts, in cascade order: its title, its rows, and the marker
+// (which rides with its row). Empty when there is no list, or it is hidden (narrow screens).
+function docsPartsOf(main) {
+	const side = main.querySelector('.docs-side');
+	if (!side?.getClientRects().length) return [];
+	return [...side.querySelectorAll('.docs-title, li, .docs-marker')];
+}
+
+const docsGroupOf = (main) => main.querySelector('.docs-side')?.dataset.group ?? null;
+
+function docsMotion(parts, out) {
+	const away = { opacity: 0, transform: 'translateX(-0.75rem)' };
+	const here = { opacity: 1, transform: 'none' };
+	return parts.map((el, i) => {
+		// The marker is not in the list, so it takes the step of the current page's row.
+		const row = el.matches('.docs-marker') && el.parentElement.querySelector('[aria-current]');
+		const step = row ? parts.indexOf(row.closest('li')) : i;
+		return el.animate(out ? [here, away] : [away, here], {
+			duration: out ? 110 : 280,
+			delay: Math.max(step, 0) * (out ? 20 : 45),
+			easing: out ? 'ease-in' : EASE_OUT,
+			fill: out ? 'forwards' : 'backwards'
+		});
+	});
+}
 
 function enter(main) {
 	blocksOf(main).forEach((el, i) =>
@@ -80,16 +110,24 @@ export function routeTransitions(getMain) {
 		main.classList.remove('loading');
 		if (reducedMotion()) return;
 
+		// The documentation page list stays put while moving within its set (to one of its posts),
+		// and otherwise cascades out, then in on the next page if that page has one.
+		const group = docsGroupOf(main);
+		const withinDocs = group && navigation.to?.url.pathname.startsWith(`${group}/`);
 		const leaving = wasLoading ? [] : blocksOf(main).filter(inView).slice(0, 8);
-		const animations = leaving.map((el, i) =>
-			el.animate(
-				[
-					{ opacity: 1, transform: 'none' },
-					{ opacity: 0, transform: 'translateY(0.375rem)' }
-				],
-				{ duration: 100, delay: Math.min(i, 3) * 30, easing: 'ease-in', fill: 'forwards' }
+		const docsOut = wasLoading || withinDocs ? [] : docsMotion(docsPartsOf(main), true);
+		const animations = [
+			...docsOut,
+			...leaving.map((el, i) =>
+				el.animate(
+					[
+						{ opacity: 1, transform: 'none' },
+						{ opacity: 0, transform: 'translateY(0.375rem)' }
+					],
+					{ duration: 100, delay: Math.min(i, 3) * 30, easing: 'ease-in', fill: 'forwards' }
+				)
 			)
-		);
+		];
 		return Promise.all(animations.map((a) => a.finished)).then(() => {
 			main.style.opacity = '0'; // hides the swap until the new blocks are animating
 			const footer = document.querySelector('.site-footer');
@@ -101,6 +139,7 @@ export function routeTransitions(getMain) {
 			navigation.complete.then(() => {
 				reset();
 				enter(main);
+				if (!withinDocs) docsMotion(docsPartsOf(main), false);
 				if (footer) flyFooter(footer, footerTop);
 			}, reset);
 		});

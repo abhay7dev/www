@@ -16,6 +16,7 @@
 >
 
 <h1><Title text={group.title} /></h1>
+<p class="lede group-lede">{group.description}</p>
 <Tags tags={group.tags} />
 
 <Content />

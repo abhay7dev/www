@@ -1,13 +1,13 @@
 // The giscus theme, passed to giscus as a data: URL, so dev and production behave the same
 // (a localhost theme URL is blocked inside the giscus.app iframe; a hosted file needs CORS).
 // It is the official Catppuccin theme with this site's accents, borders, and loading logo.
-import favicon from '../../../static/favicon.svg?raw';
+/* global __FAVICON_SVG__ */ // static/favicon.svg, defined in vite.config.js
 import { flavors, themes } from '#lib/theme/catppuccin.js';
 
 // The logo is inlined (no request from inside the iframe). Placeholder: follows the favicon.
 // shortcut: inlining a ~3 KB SVG makes giscus's iframe URL ~7.4 KB; if the real logo is much
 // larger, host it and reference its public https URL instead.
-const svg = favicon
+const svg = __FAVICON_SVG__
 	.replace(/<\?xml[^>]*>|<!DOCTYPE[^>]*>/g, '')
 	.replace(/\s+/g, ' ')
 	.trim();

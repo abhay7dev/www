@@ -1,0 +1,6 @@
+- Album - A collection of songs released by a particular artist. Multiple songs can come from a single album.
+- EP - Stands for “Extended Play” - A music release that has more songs than a Single release, but not as much as a complete album. These typically contain 3-6 songs.
+- Single - A single or small set of songs released by an artist. Typically used in promotion of an Album
+- Live - A song or album containing recordings directly from a live performance.
+- Vinyl - A physical disk that stores sound via grooves etched into the disc. A record player spins the disk and uses a needle to read and playback the information in the disk.
+- LP - Stands for “Long Play” - A type of Vinyl Format meant for holding sound for Albums, hence the term Long Play. Most Albums are LPs.

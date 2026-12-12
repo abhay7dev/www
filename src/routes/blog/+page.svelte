@@ -3,7 +3,8 @@
 	import IconChevronDown from '@tabler/icons-svelte-runes/icons/chevron-down';
 	import Head from '#lib/components/Head.svelte';
 	import PostSummary from '#lib/components/blog/PostSummary.svelte';
-	import { formatDate } from '#lib/blog/format.js';
+	import { formatDate, plainTitle } from '#lib/blog/format.js';
+	import Tags from '#lib/components/blog/Tags.svelte';
 	import Title from '#lib/components/blog/Title.svelte';
 
 	let { data } = $props();
@@ -11,16 +12,25 @@
 
 	const EASE_OUT = 'cubic-bezier(0.2, 0, 0, 1)';
 
+	let enhanced = $state(false); // the open/close buttons only exist with JavaScript
+
+	const isOpen = (group) => group.hasAttribute('data-open');
+
 	/** Opens or closes a group, animating the height of its posts. */
-	function setOpen(details, open) {
-		const body = details.querySelector('.group-body');
+	function setOpen(group, open) {
+		const body = group.querySelector('.group-body');
+		group.querySelector('.group-toggle')?.setAttribute('aria-expanded', String(open));
 		body.getAnimations().forEach((animation) => animation.cancel());
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-			details.open = open;
+			group.toggleAttribute('data-open', open);
+			body.hidden = !open;
 			return;
 		}
-		if (open) details.open = true;
-		details.classList.toggle('closing', !open); // flips the chevron as the close starts
+		if (open) {
+			group.toggleAttribute('data-open', true);
+			body.hidden = false;
+		}
+		group.classList.toggle('closing', !open); // flips the chevron as the close starts
 		const height = `${body.offsetHeight}px`;
 		body.style.overflow = 'hidden';
 		const animation = body.animate(
@@ -37,36 +47,48 @@
 		);
 		animation.onfinish = () => {
 			body.style.overflow = '';
-			details.classList.remove('closing');
-			if (!open) details.open = false;
+			group.classList.remove('closing');
+			if (!open) {
+				group.toggleAttribute('data-open', false);
+				body.hidden = true;
+			}
 		};
 	}
 
-	// Clicking the group row (but not its title link) toggles it, animated.
-	function onSummaryClick(event) {
-		if (event.target.closest('a')) return;
-		event.preventDefault();
-		const details = event.currentTarget.parentElement;
-		setOpen(details, !details.open);
+	const toggle = (group) => setOpen(group, !isOpen(group));
+
+	// The button is the control for keyboards and assistive tech; for the pointer, the whole row
+	// toggles too (except its title link, which navigates).
+	function onHeadClick(event) {
+		if (event.target.closest('a, button')) return;
+		toggle(event.currentTarget.closest('.group'));
 	}
 
 	// Groups are prerendered open (readable without JS). Groups below the screen close now and
-	// open as they scroll into view; once open they stay open.
+	// open as they scroll into view; once open they stay open. Archived groups start closed and
+	// open only when asked (inside the closed Archive they would measure as on screen).
 	onMount(() => {
-		const groups = [...list.querySelectorAll('details.group')];
+		enhanced = true;
+		const groups = [...list.querySelectorAll('.group')];
 		const observer = new IntersectionObserver(
 			(entries) => {
 				for (const { isIntersecting, target } of entries) {
 					if (!isIntersecting) continue;
 					observer.unobserve(target);
-					if (!target.open) setOpen(target, true);
+					if (!isOpen(target)) setOpen(target, true);
 				}
 			},
 			{ threshold: 0.4 }
 		);
+		const close = (group) => {
+			group.toggleAttribute('data-open', false);
+			group.querySelector('.group-body').hidden = true;
+			group.querySelector('.group-toggle')?.setAttribute('aria-expanded', 'false');
+		};
+		for (const group of list.parentElement.querySelectorAll('.archive .group')) close(group);
 		for (const group of groups) {
 			if (group.getBoundingClientRect().top < innerHeight) continue;
-			group.open = false;
+			close(group);
 			observer.observe(group);
 		}
 		return () => observer.disconnect();
@@ -82,29 +104,34 @@
 		<li class="card" class:pinned={entry.pinned} style:--i={i}><PostSummary post={entry} /></li>
 	{:else}
 		<li class="card group-card" class:pinned={entry.pinned} style:--i={i}>
-			<details class="group">
-				<summary onclick={onSummaryClick}>
+			<div class="group" data-open>
+				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (the button below is the keyboard control) -->
+				<div class="group-head" onclick={onHeadClick}>
 					<span class="entry-head">
 						<a href={entry.url}><Title text={entry.title} /></a>
 						<time datetime={entry.date}>{formatDate(entry.date)}</time>
 					</span>
 					<span class="description">{entry.description}</span>
-					{#if entry.tags.length}
-						<!-- Spans, not the Tags list: a <summary> may only hold inline content. -->
-						<span class="tags">
-							{#each entry.tags as tag (tag)}<span>#{tag}</span>{/each}
-						</span>
-					{/if}
-					<span class="group-toggle" aria-hidden="true">
-						<IconChevronDown size={18} stroke={1.75} />
-					</span>
-				</summary>
-				<ul class="group-body">
+					<Tags tags={entry.tags} />
+				</div>
+				{#if enhanced}
+					<button
+						class="group-toggle"
+						type="button"
+						aria-expanded={true}
+						aria-controls="{entry.slug}-posts"
+						aria-label="Posts in {plainTitle(entry.title)}"
+						onclick={(event) => toggle(event.currentTarget.closest('.group'))}
+					>
+						<IconChevronDown size={18} stroke={1.75} aria-hidden="true" />
+					</button>
+				{/if}
+				<ul class="group-body" id="{entry.slug}-posts">
 					{#each entry.posts as post (post.url)}
 						<li class="row"><PostSummary {post} /></li>
 					{/each}
 				</ul>
-			</details>
+			</div>
 		</li>
 	{/if}
 {/snippet}

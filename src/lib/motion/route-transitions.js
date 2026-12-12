@@ -4,7 +4,9 @@
 // footer flies from where it sat to where it sits on the new page (down off screen when the new
 // page is long, up when it is short). A documentation page list (DocsNav) has its own motion:
 // it stays put between pages of its set, and otherwise its rows cascade in from, or out to, the
-// left, with the current-page marker riding along.
+// left, with the current-page marker riding along. Between pages of one documentation set, the
+// back link and the side contents' title stay put too, and the previous/next links slide into
+// their new places (see slidePostNav).
 import { onMount } from 'svelte';
 import { beforeNavigate, onNavigate } from '$app/navigation';
 
@@ -16,13 +18,81 @@ const SKELETON_AFTER = 200; // ms; prerendered + preloaded pages rarely take thi
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const blocksOf = (main) =>
-	[...main.querySelectorAll(BLOCKS)].filter(
+// Between pages of a documentation set these stay put; the header and the side contents are
+// split into their parts so only the rest of them moves.
+const DOCS_KEEP = '.back-link, .article-header > .post-nav, .toc-title, .toc-marker';
+
+function blocksOf(main, withinDocs = false) {
+	const blocks = [...main.querySelectorAll(BLOCKS)].filter(
 		(el) =>
 			// The documentation page list moves on its own (see docsPartsOf).
 			!el.matches('article, .article-body, .post-list, .project-grid, .docs-side') &&
 			el.getClientRects().length
 	);
+	if (!withinDocs) return blocks;
+	return blocks
+		.flatMap((el) => (el.matches('.article-header, .toc-side') ? [...el.children] : [el]))
+		.filter((el) => !el.matches(DOCS_KEEP) && el.getClientRects().length);
+}
+
+/** The header's previous/next links, as { prev, next } of { href, left } (or null). */
+function postNavOf(main) {
+	const link = (rel) => {
+		const a = main.querySelector(`.article-header > .post-nav a[rel="${rel}"]`);
+		return a && { href: a.pathname, left: a.getBoundingClientRect().left };
+	};
+	return { prev: link('prev'), next: link('next') };
+}
+
+/**
+ * Previous/next links between neighboring pages: going forward, the old Next link slides left
+ * into the Previous spot (it is now the page just left) while its text turns into the new title,
+ * and the new Next fades in from the right; going back, the mirror image. Other jumps fade them.
+ */
+function slidePostNav(main, before, to) {
+	const nav = main.querySelector('.article-header > .post-nav');
+	if (!nav) return;
+	const prev = nav.querySelector('a[rel="prev"]');
+	const next = nav.querySelector('a[rel="next"]');
+	const forward = to === before.next?.href;
+	const back = to === before.prev?.href;
+	const glide = (a, fromLeft) => {
+		a.animate(
+			[
+				{ transform: `translateX(${fromLeft - a.getBoundingClientRect().left}px)` },
+				{ transform: 'none' }
+			],
+			{
+				duration: 420,
+				easing: EASE_OUT
+			}
+		);
+		// The arrow travels; the words fade from the old title into the new one.
+		a.querySelector('span')?.animate([{ opacity: 0 }, { opacity: 1 }], {
+			duration: 320,
+			delay: 100,
+			easing: EASE_OUT,
+			fill: 'backwards'
+		});
+	};
+	const arrive = (a, side) =>
+		a.animate(
+			[
+				{ opacity: 0, transform: `translateX(${side * 0.75}rem)` },
+				{ opacity: 1, transform: 'none' }
+			],
+			{
+				duration: 300,
+				delay: 140,
+				easing: EASE_OUT,
+				fill: 'backwards'
+			}
+		);
+	if (forward && prev) glide(prev, before.next.left);
+	else if (prev) arrive(prev, -1);
+	if (back && next) glide(next, before.prev.left);
+	else if (next) arrive(next, 1);
+}
 
 const inView = (el) => {
 	const { top, bottom } = el.getBoundingClientRect();
@@ -55,8 +125,29 @@ function docsMotion(parts, out) {
 	});
 }
 
-function enter(main) {
-	blocksOf(main).forEach((el, i) =>
+/** Height of the side contents, if shown (its left rule runs its full length). */
+const tocHeight = (main) => main.querySelector('.toc-side')?.getBoundingClientRect().height || 0;
+
+// Between pages of a documentation set, the side contents' rule grows or shrinks to its new
+// length with the rest of the transition instead of snapping.
+function resizeToc(main, from) {
+	const side = main.querySelector('.toc-side');
+	const to = tocHeight(main);
+	if (!from || !to || Math.abs(from - to) < 1) return;
+	side.animate(
+		[
+			{ height: `${from}px`, overflow: 'hidden' },
+			{ height: `${to}px`, overflow: 'hidden' }
+		],
+		{
+			duration: 320,
+			easing: EASE_OUT
+		}
+	);
+}
+
+function enter(main, withinDocs = false) {
+	blocksOf(main, withinDocs).forEach((el, i) =>
 		el.animate(
 			[
 				{ opacity: 0, transform: 'translateY(0.5rem)' },
@@ -114,7 +205,9 @@ export function routeTransitions(getMain) {
 		// and otherwise cascades out, then in on the next page if that page has one.
 		const group = docsGroupOf(main);
 		const withinDocs = group && navigation.to?.url.pathname.startsWith(`${group}/`);
-		const leaving = wasLoading ? [] : blocksOf(main).filter(inView).slice(0, 8);
+		const leaving = wasLoading ? [] : blocksOf(main, withinDocs).filter(inView).slice(0, 8);
+		const postNav = withinDocs && postNavOf(main);
+		const tocFrom = withinDocs ? tocHeight(main) : 0;
 		const docsOut = wasLoading || withinDocs ? [] : docsMotion(docsPartsOf(main), true);
 		const animations = [
 			...docsOut,
@@ -129,7 +222,9 @@ export function routeTransitions(getMain) {
 			)
 		];
 		return Promise.all(animations.map((a) => a.finished)).then(() => {
-			main.style.opacity = '0'; // hides the swap until the new blocks are animating
+			// Hides the swap until the new blocks are animating; not within a documentation set,
+			// where the parts that stay would blink.
+			if (!withinDocs) main.style.opacity = '0';
 			const footer = document.querySelector('.site-footer');
 			const footerTop = footer?.getBoundingClientRect().top;
 			const reset = () => {
@@ -138,7 +233,9 @@ export function routeTransitions(getMain) {
 			};
 			navigation.complete.then(() => {
 				reset();
-				enter(main);
+				enter(main, withinDocs);
+				if (postNav) slidePostNav(main, postNav, navigation.to.url.pathname);
+				if (withinDocs) resizeToc(main, tocFrom);
 				if (!withinDocs) docsMotion(docsPartsOf(main), false);
 				if (footer) flyFooter(footer, footerTop);
 			}, reset);

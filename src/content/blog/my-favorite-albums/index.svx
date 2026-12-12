@@ -1,6 +1,9 @@
 ---
-title: My Favorite Albums
+title: My Favorite Albums Documentation
 description: "A documentation set for My Favorite Albums, an R Shiny app by Chris Holstrom, written for developers and users."
 reverse: true
 tags: [documentation, r, archive]
 ---
+
+> [!NOTE]
+> Made for my [Software Documentation Class](https://english.washington.edu/courses/2026/autumn/engl/396/a) (ENGL 396) at UW

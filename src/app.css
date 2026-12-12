@@ -809,7 +809,7 @@ main:has(.article) {
 }
 .card:not(.group-card):hover .entry-head a,
 .row:hover .entry-head a,
-.group summary:hover .entry-head a {
+.group-head:hover .entry-head a {
 	background-size:
 		100% 2px,
 		0% 1px;
@@ -829,30 +829,31 @@ main:has(.article) {
 .group-card {
 	padding-block-end: 2.25rem; /* room for the open/closed icon */
 }
-/* Bottom-right chevron: points down when closed, up when open (flips as a close starts). */
+/* Bottom-right chevron button: points down when closed, up when open (flips as a close starts). */
 .group-toggle {
 	position: absolute;
-	right: 0.875rem;
-	bottom: 0.5rem;
+	right: 0.5rem;
+	bottom: 0.25rem;
 	display: grid;
+	padding: 0.375rem;
+	border: 0;
+	border-radius: var(--radius-sm);
+	background: none;
 	color: var(--text-muted);
+	cursor: pointer;
 	transition:
 		rotate 300ms var(--ease-out),
 		color var(--duration) var(--ease-out);
 }
-.group summary:hover .group-toggle {
+.group:has(.group-head:hover) .group-toggle,
+.group-toggle:hover {
 	color: var(--accent);
 }
-.group[open]:not(.closing) .group-toggle {
+.group[data-open]:not(.closing) .group-toggle {
 	rotate: 180deg;
 }
-.group summary {
-	display: block;
-	list-style: none;
+.group-head {
 	cursor: pointer;
-}
-.group summary::-webkit-details-marker {
-	display: none;
 }
 .group-body {
 	display: grid;
@@ -860,6 +861,10 @@ main:has(.article) {
 	margin: 0.75rem 0 0;
 	padding: 0 0 0 1.25rem;
 	list-style: none;
+}
+/* A closed group: `display: grid` above would otherwise override the hidden attribute. */
+.group-body[hidden] {
+	display: none;
 }
 .row {
 	position: relative;
@@ -1377,9 +1382,12 @@ blockquote.twitter-tweet {
 .article-header .tags {
 	margin-block-start: 1rem;
 }
-/* A group page: between its title and its posts. */
-h1 + .tags {
-	margin-block: 0 1.5rem;
+/* A group page: its description under the title, then its tags, then its posts. */
+.group-lede {
+	margin-block: -0.5rem 1.5rem;
+}
+.group-lede + .tags {
+	margin-block: -0.75rem 1.5rem;
 }
 .post-list .empty {
 	color: var(--text-muted);
@@ -1490,7 +1498,7 @@ main details.archive[open] > summary::after {
 	border-color: var(--pin);
 }
 .card.pinned > .entry-head time::before,
-.card.pinned > details > summary .entry-head time::before {
+.card.pinned .group-head .entry-head time::before {
 	content: '';
 	display: inline-block;
 	width: 0.875rem;

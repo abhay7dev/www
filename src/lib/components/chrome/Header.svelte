@@ -93,7 +93,10 @@
 
 <header class="site-header" class:hidden class:scrolled bind:this={header}>
 	<div class="bar">
-		<a class="brand" href="/">Abhay</a>
+		<a class="brand" href="/"
+			><img src="/favicon.svg" alt="" width="28" height="28" /><span class="brand-name">Abhay</span
+			></a
+		>
 
 		<nav class="nav-wide" aria-label="Primary">
 			<ul bind:this={list}>
@@ -177,6 +180,12 @@
 		font-size: 1.125rem;
 		letter-spacing: -0.015em;
 		background: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.brand img {
+		display: block;
 	}
 
 	a {
@@ -236,6 +245,15 @@
 		}
 		.nav-wide {
 			display: none;
+		}
+		/* Icon only on phones; the name stays as the link's accessible label. */
+		.brand-name {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
 		}
 		.menu {
 			display: block;

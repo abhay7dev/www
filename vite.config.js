@@ -13,6 +13,9 @@ const inlineScriptHashes = [
 ].map(([, code]) => `sha256-${createHash('sha256').update(code).digest('base64')}`);
 
 export default defineConfig({
+	// The placeholder logo's markup, for the giscus theme (src/lib/blog/giscus-theme.js). Read here
+	// because Vite does not let JavaScript import files from static/.
+	define: { __FAVICON_SVG__: JSON.stringify(readFileSync('static/favicon.svg', 'utf8')) },
 	plugins: [
 		// Order matters: mdsvex must compile .svx before enhanced-img's markup transform runs.
 		mdsvexFirst(mdsvexOptions),

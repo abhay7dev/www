@@ -73,6 +73,11 @@ const required = [
 	'robots.txt',
 	'manifest.webmanifest',
 	'favicon.svg',
+	'favicon.ico',
+	'apple-touch-icon.png',
+	'icon-192.png',
+	'icon-512.png',
+	'icon-maskable-512.png',
 	'og/site.png'
 ];
 for (const file of required) check(files.includes(file), `missing ${file}`);

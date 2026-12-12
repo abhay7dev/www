@@ -3,7 +3,8 @@
 // the points are turned, projected with perspective into a grid of character cells (nearest point
 // wins), and lit (diffuse + a specular glint + a rim light). Surfaces are drawn with characters
 // from a brightness ramp; thin parts (legs, halo, spire) with line characters (| / \ -) that follow
-// their direction on screen. Colors are Catppuccin, close to the real tower's: white legs, olive
+// their direction on screen; the core is a quiet `:` behind them. The far side is dimmer and the
+// outline brighter, so the shape reads from any angle. Colors are Catppuccin, close to the real tower's: white legs, olive
 // (Green) core, red halo, gold (Peach) roof, glass (Sapphire) windows. Everything is characters.
 //
 // Entering full screen, the camera flies in: the tower curves from its spot beside the page to
@@ -23,17 +24,18 @@
 // with momentum) or turned with the arrow keys. ../runner.js owns the canvas, timing, and events;
 // this file is the sketch contract described in ../registry.js.
 
-const FONT_SIZE = 12; // CSS px
-const CELL_W = 7.4; // Fira Code's advance is 0.6em
-const CELL_H = 13;
-const RAMP = '.:-=+*#%@'; // dim → bright; never a space, so dark faces still show their shape
+const FONT_SIZE = 9; // CSS px: small characters, so the tower has fine detail
+const CELL_W = 5.4; // Fira Code's advance is 0.6em
+const CELL_H = 10;
+const RAMP = '.,:;-~=+*o#%&@'; // dim → bright; never a space, so dark faces still show their shape
 const LINES = '-/|\\'; // by on-screen direction: 0°, 45°, 90°, 135°
+const CORE_CHAR = ':'; // the core shaft: a quiet texture of its own, so it never merges with the legs
 const BASE_SPIN = 0.35; // rad/s while left alone
 const MAX_SPIN = 8;
 const DRAG_TURN = 0.008; // rad per px dragged
 const PITCH = { min: -0.45, max: 0.6, start: 0.12 }; // camera tilt; positive looks down on the roof
 const DISTANCE = 3.4; // camera distance in model units (the tower is 1 tall)
-const STEP = 0.0075; // sampling distance between model points
+const STEP = 0.005; // sampling distance between model points (finer than a cell at full size)
 const FLIGHT = 1.4; // seconds to fly in to (or back out of) full screen
 const ORBIT = 0.9; // rad the camera circles the tower during the flight
 const BUILD = 2; // seconds to build the tower from the ground up
@@ -57,6 +59,10 @@ const GAP = 48; // px kept clear around the tower
 const HALF_WIDTH = 0.17; // the tower's half-width in model units (the roof's rim, plus a little)
 const MIN_SCALE = 0.45; // × height: smaller than this beside the text, it goes behind it instead
 const SLIDE = 4; // per second: how fast the resting spot follows a change in the page
+// Depth cues, so overlapping parts stay apart from any angle: the far side is dimmer, and the
+// outline (cells next to empty space) brighter.
+const FOG = 0.5; // light kept on the far side of the tower
+const OUTLINE = 0.25; // light added at the silhouette
 
 // Light from the upper left, slightly toward the viewer (the camera looks along +z).
 const LIGHT = normalize([-0.55, 0.65, -0.55]);
@@ -200,6 +206,29 @@ export function buildModel() {
 		SPIRE
 	);
 	tube((s) => [0, 0.905 + s * 0.095, 0], 0.1, 0.004, SPIRE);
+
+	// Details that make it recognizably the Space Needle: window frames on the glass, beams under
+	// the top house and across the halo, and ribs around the roof. They sit just proud of their
+	// surface, so they win the depth test and read as line characters.
+	const straight = (a, b) => (s) => a.map((v, j) => v + (b[j] - v) * s);
+	const at = (r, y, angle) => [r * Math.cos(angle), y, r * Math.sin(angle)];
+	for (let k = 0; k < 24; k++) {
+		const angle = (k / 24) * 2 * Math.PI;
+		tube(straight(at(0.121, 0.792, angle), at(0.145, 0.826, angle)), 0.045, 0.002, UNDERSIDE);
+		if (k % 2) continue;
+		tube(straight(at(0.058, TOP, angle), at(0.121, 0.792, angle)), 0.09, 0.003, LEGS);
+	}
+	for (let k = 0; k < 6; k++) {
+		const angle = (k / 6) * 2 * Math.PI + Math.PI / 6;
+		tube(straight(at(0.016, 0.17, angle), at(halo, 0.17, angle)), halo, 0.003, HALO);
+	}
+	for (const [r, y] of [
+		[0.122, 0.845],
+		[0.088, 0.856]
+	]) {
+		const rib = (s) => at(r + 0.003, y + 0.002, s * 2 * Math.PI);
+		tube(rib, 2 * Math.PI * r, 0.002, ROOF);
+	}
 
 	const count = points.length / FIELDS.length;
 	const model = { count };
@@ -370,17 +399,30 @@ export function draw(ctx, options) {
 		if (distance >= depth[cell]) continue;
 		depth[cell] = distance;
 		part[cell] = m.part[i];
+		const near = clamp((camera + 0.15 - distance) / 0.3, 0, 1); // 1 at the front, 0 at the back
 		building[cell] = !built && m.y[i] > top - BUILD_BAND ? 1 : 0;
 
 		const [nx, ny, nz] = turn(m.nx[i], m.ny[i], m.nz[i]);
 		const diffuse = Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
 		const glint = Math.max(0, nx * HALF[0] + ny * HALF[1] + nz * HALF[2]) ** 24;
 		const rim = (1 - Math.min(1, Math.abs(nz))) ** 3;
-		light[cell] = Math.min(1, 0.15 + 0.7 * diffuse + 0.45 * glint + 0.25 * rim);
+		const lit = Math.min(1, 0.15 + 0.7 * diffuse + 0.45 * glint + 0.25 * rim);
+		light[cell] = lit * (FOG + (1 - FOG) * near);
 		if (m.tx[i] || m.ty[i] || m.tz[i]) {
 			const [tx, ty] = turn(m.tx[i], m.ty[i], m.tz[i]);
 			line[cell] = lineFor(tx * CELL_H, ty * CELL_W); // in cells: they are taller than wide
 		} else line[cell] = -1;
+	}
+
+	// The silhouette: occupied cells with an empty neighbor to the left, right, or above.
+	for (let cell = cols; cell < part.length; cell++) {
+		if (part[cell] < 0) continue;
+		const col = cell % cols;
+		const edge =
+			(col > 0 && part[cell - 1] < 0) ||
+			(col < cols - 1 && part[cell + 1] < 0) ||
+			part[cell - cols] < 0;
+		if (edge) light[cell] = Math.min(1, light[cell] + OUTLINE);
 	}
 
 	ctx.clearRect(0, 0, width, height);
@@ -400,7 +442,9 @@ export function draw(ctx, options) {
 				? RAMP[Math.floor(Math.random() * RAMP.length)] // being typed in
 				: line[cell] >= 0
 					? LINES[line[cell]]
-					: RAMP[Math.round(l * (RAMP.length - 1))];
+					: index === CORE
+						? CORE_CHAR
+						: RAMP[Math.round(l * (RAMP.length - 1))];
 			ctx.fillText(char, ((cell % cols) + 0.5) * CELL_W, (Math.floor(cell / cols) + 0.5) * CELL_H);
 		}
 	}

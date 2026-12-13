@@ -18,18 +18,20 @@ You are a user looking to use the My Favorite Albums website to learn about anot
 
 The software is able to perform a pre-defined set of analytics on the website's data. The actions include showing you some statistics on the analyzed dataset, showing you number one albums for a range of years, getting a ranking of all albums in a year, getting the ratings for albums by a specific artist, getting his favorite artists, comparing different artist ratings, and getting his top-rated albums not owned on a Vinyl.
 
+> [!NOTE]
+> The Website is accessible at this URL: [https://cholstro.shinyapps.io/shiny-music](https://cholstro.shinyapps.io/shiny-music)
+
 <!-- The software uses dropdown menus, year-range sliders, checkboxes, and Submit buttons to collect user selections. Different tabs provide different controls depending on the type of analysis available. -->
 
-To use the website to the best of your ability, there are a few details you should be aware of, as they help you understand the structure of the analytics.
+To use the website effectively, there are a few structural details that need to be understood.
+- An Album Ranking is a ranking of an album relative to other albums in a specific year. For example, in this data set, both `Weezer (Blue Album)` and `August and Everything After` are Ranked #1. The difference is that `Weezer (Blue Album)` is for 1994 and `August and Everything After` is for 1993.
+- An Album Rating is a numerical evaluation of an album out of 10, with higher numbers being better. For example, `Bleed Out` by The Mountain Goats is rated 8/10
+  - Albums can receive the same rating, but have different rankings depending on the year they are released.
+- An Album Not Owned on Vinyl is an album that is not physically owned as a Vinyl Record
 
-- An Album Ranking is a ranking of an album relative to other albums in a specific year
-- An Album Rating is a numerical evaluation of an album out of 10, with higher numbers being better.
-  - Albums can receive the same rating, but have different rankings depending on the year they are released
-- An Album Not Owned on Vinyl is an album that is not physically owned on a Vinyl CD by Holstrom.
+My Favorite Albums allows for analytics on custom data sets (such as your own ratings of albums), though it requires some technical background. See the [Developer Documentation](./developer-documentation) for more information.
 
-MyFavoriteAlbums currently does not allow for analytics on custom data sets (such as your own ratings of albums). A developer could potentially add that feature in the future, but that does not exist as of now. To reiterate, these data points and results reflect Holstrom’s own opinion of music. He does not attempt to make objective conclusions of music as a whole.
-
-The Website is accessible at this URL: [https://cholstro.shinyapps.io/shiny-music](https://cholstro.shinyapps.io/shiny-music)
+The data points being used as an example reflect the original creator's own ratings and rankings. They do not attempt to make objective conclusions of music as a whole.
 
 # User Guides
 

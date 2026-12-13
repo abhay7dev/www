@@ -33,7 +33,9 @@ const CORE_CHAR = ':'; // the core shaft: a quiet texture of its own, so it neve
 const BASE_SPIN = 0.35; // rad/s while left alone
 const MAX_SPIN = 8;
 const DRAG_TURN = 0.008; // rad per px dragged
-const PITCH = { min: -0.45, max: 0.6, start: 0.12 }; // camera tilt; positive looks down on the roof
+// Full-screen zoom (+/-): more room in than out. Eased; leaving full screen returns to 1.
+const ZOOM = { min: 0.9, max: 1.6, step: 0.1, speed: 10 };
+const PITCH = { min: -0.45, max: 0.6, start: 0.12 }; // camera tilt; positive looks up at the underside
 const DISTANCE = 3.4; // camera distance in model units (the tower is 1 tall)
 const STEP = 0.005; // sampling distance between model points (finer than a cell at full size)
 const FLIGHT = 1.4; // seconds to fly in to (or back out of) full screen
@@ -51,9 +53,9 @@ const [UNDERSIDE, LEGS, CORE, HALO, GLASS, ROOF, SPIRE] = PARTS.keys();
 // faint tint when centered behind it (narrow screens). Full screen is full strength. Latte's
 // light background needs more opacity to show the same.
 const ALPHA = {
-	beside: { dark: 0.42, light: 0.7 },
+	beside: { dark: 0.55, light: 0.8 },
 	behind: { dark: 0.16, light: 0.5 },
-	full: 0.95
+	full: 1
 };
 const GAP = 48; // px kept clear around the tower
 const HALF_WIDTH = 0.17; // the tower's half-width in model units (the roof's rim, plus a little)
@@ -260,6 +262,8 @@ export function setup({ width, height, prev }) {
 		building: new Uint8Array(cols * rows), // 1 where the building band shows
 		yaw: prev?.yaw ?? 0.6,
 		pitch: prev?.pitch ?? PITCH.start,
+		zoom: prev?.zoom ?? 1, // current, eased toward zoomTo
+		zoomTo: prev?.zoomTo ?? 1,
 		spin: prev?.spin ?? BASE_SPIN,
 		dragging: false,
 		velocity: 0,
@@ -287,7 +291,8 @@ export function drag(state, { phase, dx, dy, time }) {
 	} else {
 		const turn = dx * DRAG_TURN;
 		state.yaw += turn;
-		state.pitch = clamp(state.pitch + dy * DRAG_TURN * 0.6, PITCH.min, PITCH.max);
+		// Dragging up pulls the base toward the viewer (looks up at the underside).
+		state.pitch = clamp(state.pitch - dy * DRAG_TURN * 0.6, PITCH.min, PITCH.max);
 		const seconds = Math.max(time - state.lastTime, 1) / 1000;
 		state.lastTime = time;
 		state.velocity = state.velocity * 0.5 + (turn / seconds) * 0.5;
@@ -302,8 +307,11 @@ export function key(state, event) {
 		state.spin = 0; // hold still where the reader turned it; it drifts back to its own pace
 	} else if (k === 'arrowup' || k === 'arrowdown') {
 		state.pitch = clamp(state.pitch + (k === 'arrowup' ? -0.06 : 0.06), PITCH.min, PITCH.max);
+	} else if (k === '=' || k === '+' || k === '-' || k === '_') {
+		const step = k === '-' || k === '_' ? -ZOOM.step : ZOOM.step;
+		state.zoomTo = clamp(state.zoomTo + step, ZOOM.min, ZOOM.max);
 	} else if (k === 'r' && !event.repeat) {
-		Object.assign(state, { pitch: PITCH.start, spin: BASE_SPIN });
+		Object.assign(state, { pitch: PITCH.start, spin: BASE_SPIN, zoomTo: 1 });
 	} else return false;
 	return true;
 }
@@ -341,6 +349,11 @@ export function draw(ctx, options) {
 	const f = state.flight;
 	const ease = smoother(f);
 	const arc = Math.sin(Math.PI * f); // 0 at either end, 1 midway
+	if (!full) state.zoomTo = 1; // back to the page's own size on the way out
+	state.zoom = reducedMotion
+		? state.zoomTo
+		: state.zoom + (state.zoomTo - state.zoom) * Math.min(1, dt * ZOOM.speed);
+	if (Math.abs(state.zoomTo - state.zoom) < 0.001) state.zoom = state.zoomTo;
 	state.yaw += (ease - before) * ORBIT;
 
 	const { cols, rows, depth, light, part, line, building } = state;
@@ -375,7 +388,7 @@ export function draw(ctx, options) {
 	const cx = lerp(state.rest.x, width / 2, 1 - (1 - f) ** 3);
 	const cy = lerp(state.rest.y, height / 2, ease) + height * 0.1 * arc;
 	const fullScale = Math.min(height * 0.8, width * 1.8);
-	const scale = lerp(state.rest.scale, fullScale, ease) * (1 + 0.35 * arc);
+	const scale = lerp(state.rest.scale, fullScale * state.zoom, ease) * (1 + 0.35 * arc);
 	const camera = DISTANCE - 1.5 * arc;
 	const pitch = state.pitch - 0.3 * arc;
 	const [cosYaw, sinYaw] = [Math.cos(state.yaw), Math.sin(state.yaw)];
@@ -437,7 +450,8 @@ export function draw(ctx, options) {
 		for (let cell = 0; cell < part.length; cell++) {
 			if (part[cell] !== index) continue;
 			const l = building[cell] ? 1 : light[cell];
-			ctx.globalAlpha = strength * (0.45 + 0.55 * l);
+			// A high floor keeps shaded faces in their color instead of fading into the background.
+			ctx.globalAlpha = strength * (0.65 + 0.35 * l);
 			const char = building[cell]
 				? RAMP[Math.floor(Math.random() * RAMP.length)] // being typed in
 				: line[cell] >= 0
@@ -452,5 +466,5 @@ export function draw(ctx, options) {
 	ctx.globalAlpha = 1;
 	// Unfinished: still building (or taking down), flying, or sliding to a new spot.
 	if (leaving) return state.build > 0;
-	return state.build < 1 || state.flight !== +full || !settled;
+	return state.build < 1 || state.flight !== +full || state.zoom !== state.zoomTo || !settled;
 }

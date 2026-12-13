@@ -19,6 +19,8 @@
 		<dd>turn</dd>
 		<dt>↑ ↓</dt>
 		<dd>tilt</dd>
+		<dt>+ −</dt>
+		<dd>zoom in / out</dd>
 		<dt>r</dt>
 		<dd>reset the view</dd>
 		<dt>p</dt>

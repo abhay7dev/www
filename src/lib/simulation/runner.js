@@ -249,11 +249,12 @@ export function start(canvas, { sketch, palette, reducedMotion, delay = 0, onLef
 		},
 		/**
 		 * Offers a key to the sketch's optional `key(state, event)` hook, in full screen only.
-		 * Returns true if the sketch used it (it is then redrawn, even while paused).
+		 * Returns true if the sketch used it (it is then redrawn, even while paused, for as long as
+		 * its draw reports an unfinished animation, such as an eased zoom).
 		 */
 		key(event) {
 			if (!full || !sketch.key?.(state, event)) return false;
-			if (!raf) frame(0);
+			if (!raf) play();
 			return true;
 		},
 		stop() {

@@ -315,6 +315,10 @@ ol {
 li + li {
 	margin-block-start: 0.375rem;
 }
+/* A nested list sits in its item like another row: no block margin, same gap as siblings. */
+li > :is(ul, ol) {
+	margin-block: 0.375rem 0;
+}
 li::marker {
 	color: var(--text-faint);
 }

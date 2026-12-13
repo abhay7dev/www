@@ -14,13 +14,13 @@ tags: [documentation, tutorial]
 
 <Intro />
 
-You are a person looking to learn about Holstrom's music preferences with the ability to interpret graphs and access websites on the internet. By having the pre-requisite technology, along with the interest in learning more about Holstrom, you are well-prepared to use this application. If you are a music enthusiast, you are also in the right place. You do not need programming or data analytic programming experience, just the ability to interpret graphs.
+You are a user looking to use the My Favorite Albums website to learn about another person's music preferences and rankings. You can potentially find new music, and also compare the ratings against your own. In this documentation and the linked website, you will be looking at Holstrom's music ratings specifically. You do not need programming or data analytics experience - just the ability to interpret graphs.
 
-The software is able to perform a pre-defined set of analytics on Holstrom's prepared set of data. The actions include showing you some numbers on the entire dataset, getting number one albums for a range of years, getting a ranking of all albums in a year, getting the ratings for albums by a specific artist, getting his favorite artists, comparing different artist ratings, and his top-rated albums not owned on a Vinyl.
+The software is able to perform a pre-defined set of analytics on the website's data. The actions include showing you some statistics on the analyzed dataset, showing you number one albums for a range of years, getting a ranking of all albums in a year, getting the ratings for albums by a specific artist, getting his favorite artists, comparing different artist ratings, and getting his top-rated albums not owned on a Vinyl.
 
-The software uses dropdown menus, year-range sliders, checkboxes, and Submit buttons to collect user selections. Different tabs provide different controls depending on the type of analysis available.
+<!-- The software uses dropdown menus, year-range sliders, checkboxes, and Submit buttons to collect user selections. Different tabs provide different controls depending on the type of analysis available. -->
 
-In order to use the website to the best of your ability, there are a few details you should be aware of, as they help you understand the structure of the analytics.
+To use the website to the best of your ability, there are a few details you should be aware of, as they help you understand the structure of the analytics.
 
 - An Album Ranking is a ranking of an album relative to other albums in a specific year
 - An Album Rating is a numerical evaluation of an album out of 10, with higher numbers being better.

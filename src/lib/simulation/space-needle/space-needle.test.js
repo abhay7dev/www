@@ -83,6 +83,19 @@ describe('space needle', () => {
 		expect(key(state, { key: 't' })).toBe(false);
 	});
 
+	test('+/- zoom within limits, R and leaving full screen return to 1', () => {
+		const state = setup({ width: 400, height: 400 });
+		for (let i = 0; i < 20; i++) key(state, { key: '=' });
+		expect(state.zoomTo).toBeCloseTo(1.6);
+		for (let i = 0; i < 20; i++) key(state, { key: '-' });
+		expect(state.zoomTo).toBeCloseTo(0.9);
+		key(state, { key: 'r', repeat: false });
+		expect(state.zoomTo).toBe(1);
+		key(state, { key: '+' });
+		draw(fakeContext(), { state, dt: 0.1, width: 400, height: 400, palette: flavors.mocha });
+		expect(state.zoomTo).toBe(1);
+	});
+
 	test('a click spins it away from the clicked side, capped', () => {
 		const state = setup({ width: 400, height: 400 });
 		for (let i = 0; i < 10; i++) spawn(state, { x: 10, y: 10, width: 400 });

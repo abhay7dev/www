@@ -15,22 +15,35 @@ tags: [documentation, tutorial, r]
 
 <Intro />
 
-Throughout this article, you will be given a brief overview on the Web Application along with more in-depth descriptions regarding the backend and deployment. To learn more about the actual application itself and how to interact with it, refer to the [User’s guide](/blog/my-favorite-albums/user-documentation). In order to get the most out of this guide, we expect you to have a background in interpreting and understanding programming languages, and specifically R. Understanding the language, or having an understanding of other languages and how they work, would allow for you to get the most out of this guide. Having data analytics experience and a minimal understanding of the concept is also vital, as we will not be teaching how to read a graph or the meaning of different interpretations of data. Having an understanding of client/server architecture is also helpful. Navigation of a git repository allows for one to follow along with different files and where they are located.
+This overview describes the My Favorite Albums application, key aspects of the code, how to extend the code, and the structure of the data. To learn more about how to interact with the application, refer to the [User's guide](/blog/my-favorite-albums/user-documentation). To get the most out of this guide, you are, at minimum, expected to:
+* Have basic experience coding with a programming language [Ideally R].
+    * Having a background in development will allow for you to get the most out of this guide. Check out [An Introduction to R](https://intro2r.com/) if you are unfamiliar with the language .
+* Have some experience in data analytics.
+    * You are expected to understand how to read graphs, charts, and other basic forms of data visualization
+* Have an understanding of [Client/Server Architecture](https://en.wikipedia.org/wiki/Client%E2%80%93server_model).
+* Have an understanding of [Git](https://github.com/git-guides). At minimum, given a link to a git repository, you can clone and open it on your local machine.
 
-The code will be available at this URL: [https://github.com/UW-Example-Student/MyFavoriteAlbums](https://github.com/UW-Example-Student/MyFavoriteAlbums)
+> [!NOTE]
+> The code will be available at this URL: [https://github.com/UW-Example-Student/MyFavoriteAlbums](https://github.com/UW-Example-Student/MyFavoriteAlbums)
 
-The application is written in the R programming language, with various libraries installed to aid in the data analytics process. R Shiny is a framework that is used to allow for a developer to make interactive R applications on the web. User interface elements such as dropdowns and sliders can easily be created within R, and then they can be connected to various different functionalities within the app. The actual code is structured to be as modular as possible.
+The application is written in the R programming language, with various libraries installed to aid in the data analytics process. 
+* `shiny` - An R Framework for building interactive web apps from R code
+    * UI Elements and their corresponding functionalities are developed with this framework.
+* `dplyr` - A library meant for data-manipulation
+* `ggplot2` - A library meant for plotting data points
+* `plotly` - A library that takes ggplot2 graphs and converts them to web graphs
 
+The application's contains most of it's code in the root of the project. 
 - `app.R` - Main entry point for the app, importing libraries and other scripts
 - `app_ui.R` - Define the user interface elements for the application
 - `app_server.R` - Connect the user inputs to analytical functions which operate on the input
-- `<Various different Analytics Files>.R` - A collection of data analytics scripts which actually analyze the underlying dataset.
+- `<Analytical Feature Code>.R` - A collection of data analytics scripts which analyze the underlying dataset.
 
-The actual dataset exists in a csv file called `album-rankings.csv` in the `data` directory. The data set currently contains 8 columns, including the year of an album, ranking, album name, the artist, the rating, whether the vinyl is owned, whether the album is an EP, and whether it has been viewed live. The R application loads this information into memory, and then the analytical files (the other R files) use the data to identify highly rated albums, calculate average artist ratings, count albums, and compare artists across multiple years. Because of the hardcoding of the csv file in the backend, there is currently no way for a user to upload their own file for analysis.
+The dataset exists in a file called `album-rankings.csv` in the `data` directory. The data set contains 8 columns, including the year an album was released, it's ranking, tha album's name, the artist, it's rating,  whether a vinyl for it is owned, whether the album is an EP, and whether the album was recorded live. The R application loads this information into memory, and then the analytical files (the other R files) use the data to identify highly rated albums, calculate average artist ratings, count albums, and compare artists across multiple years. The CSV file is currently hardcoded into the backend, and there is no code that allows for a user to upload their own CSV file. You are able to create a CSV file with a similar structure and direct the code at that CSV file to perform analytics on your own data.
 
-In order to develop for this project, you are at the liberty to choose a method if you have some predefined preference for how you develop R projects. The recommended way is to use RStudio with the R language. RStudio is an IDE that allows for developers to run and debug R code. Beyond the aforementioned `shiny` library, you will also be interacting with the `dplyr`, `ggplot2`, and `plotly` libraries, which provide data analytics tools and visualization tools.
+The recommended development tool for My Favorite Albums is RStudio. RStudio is an IDE (Integrated Development Environment) that allows for developers to run and debug R code efficiently.
 
-This platform is meant simply for analysis of a predefined set of albums. This application doesn’t support album streaming, discovery, or any other music features. The purpose of this web app is to perform these specific instances of data analysis at a small scale. After reading this guide, we hope that you are able to extend the capabilities of this application, adding new analytics features and web app features to improve the user experience.
+This application is meant simply for analysis of a predefined set of album ratings. This application doesn't support album streaming, discovery, or any other music features. The purpose of the web app is to perform these specific types of data analysis at a small scale. After reading this guide, you will be able to extend the capabilities of this application, adding new analytics features and web app features to improve the user experience.
 
 # Developer Guides
 

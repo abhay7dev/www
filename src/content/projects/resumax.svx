@@ -1,0 +1,19 @@
+---
+title: Resumax
+description: An AI career advisor for UW students that tells you how to improve yourself as an applicant, not just your resume. Built at DubHacks 2025.
+date: 2025-10-18
+order: 8
+images:
+  - src: landing.png
+    alt: Resumax landing page reading "Transform Your Career Path"
+stack: [React, Node.js, AWS Lambda, API Gateway, Cognito, S3, PyTorch, Gemini, Cloudflare]
+links:
+  devpost: https://devpost.com/software/resumaxx
+  repo: https://github.com/abhay7dev/dubhacks25
+---
+
+We built this in under 24 hours at DubHacks 2025. Resume review tools are everywhere, but as students we kept wanting the next step: not "fix this bullet point" but "what should I actually *do*" to get to a specific company or role.
+
+Resumax takes your school, major, and goals and recommends real things to do: classes to take and clubs to join. To make that work for UW, we parsed over 16,000 lines of UW course and club data.
+
+Under the hood there's a fine-tuned 3B-parameter model served through Cloudflare Tunnels, a custom Gemini chatbot, and AWS (Lambda, API Gateway, Cognito, S3) connecting the frontend and backend. The hardest part wasn't any of that. A lot of the AWS services the event promoted were blocked by our account quotas, and we lost a lot of time talking to support and finding workarounds. We came out of it knowing a lot more about AWS.

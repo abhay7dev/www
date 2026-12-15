@@ -20,6 +20,22 @@
 		{ eager: true, import: 'default', query: { enhanced: true, imgSizes: '1' } }
 	);
 	const picture = (src) => pictures[`/src/content/projects/${src}`];
+	const videoFiles = import.meta.glob('/src/content/projects/*/*.{mp4,webm}', {
+		eager: true,
+		import: 'default',
+		query: '?url'
+	});
+	// Images first (the card thumbnail morphs into the first slide), then videos.
+	const slides = ({ images, videos }) => [
+		...images.map(({ src, alt }) => ({ picture: picture(src), alt })),
+		...videos.map(({ src, youtube, vimeo, poster, label }) => ({
+			video: src && videoFiles[`/src/content/projects/${src}`],
+			youtube,
+			vimeo,
+			poster: picture(poster),
+			label
+		}))
+	];
 
 	let enhanced = $state(false); // hydrated: dialogs replace the :target fallback
 	let shown = null; // slug of the open dialog
@@ -143,7 +159,7 @@
 
 <ul class="project-grid" class:enhanced>
 	{#each data.projects as project, i (project.slug)}
-		{@const { slug, title, description, images, stack, links, Body } = project}
+		{@const { slug, title, description, images, videos, stack, links, Body } = project}
 		<li style:--i={i}>
 			<a class="project-card" id="{slug}-card" href="#{slug}" onclick={(e) => open(e, slug)}>
 				<div class="thumb">
@@ -193,11 +209,8 @@
 							<IconX size={20} stroke={1.75} aria-hidden="true" />
 						</a>
 					{/if}
-					{#if images.length}
-						<Carousel
-							label="{title} screenshots"
-							images={images.map(({ src, alt }) => ({ picture: picture(src), alt }))}
-						/>
+					{#if images.length || videos.length}
+						<Carousel label="{title} screenshots and videos" slides={slides(project)} />
 					{/if}
 					<div class="dialog-text">
 						<h2 id="{slug}-title">{title}</h2>

@@ -1,0 +1,44 @@
+---
+title: Ellis
+description: A voice-first assistant that walks people through U.S. naturalization in their own language, backed by a team of AI legal agents. Built at Cal Hacks 13.0.
+date: 2026-10-24
+order: 3
+images:
+  - src: landing.png
+    alt: Ellis landing page
+  - src: chat.png
+    alt: A sample conversation with Ellis
+  - src: reminders.png
+    alt: Proactive reminders for steps in the naturalization process
+  - src: n400-help.png
+    alt: Help with the N-400 form
+  - src: n400-section.png
+    alt: Help with one section of the N-400 form
+  - src: n400-upload.png
+    alt: Uploading an N-400 form for review
+  - src: interview-prep.png
+    alt: Practice for the naturalization interview
+  - src: profile.png
+    alt: An applicant's profile page
+videos:
+  - youtube: AwpVu0KxM24
+    poster: video.jpg
+    label: Ellis demo
+stack: [React, TypeScript, FastAPI, Postgres, Supabase, Cartesia, Creao, Docker, Coolify, Vultr]
+links:
+  repo: https://github.com/brianjjing/ellis
+  devpost: https://devpost.com/software/ellis-0s691z
+---
+
+Becoming a U.S. citizen means getting through the N-400, a confusing form that asks about details from years ago, and then an interview. It's hard enough in your first language. Several of our parents have gone through it, or are going through it now, so this one was personal for my team. We built Ellis at Cal Hacks 13.0.
+
+Instead of filling out forms, you just talk to Ellis, in any of the 44 languages it speaks and in the accent you pick. It checks every fact as you say it. If you sound unsure, it reads the answer back before saving it. If a fact needs a document, it notes what's missing. Anything that touches a serious issue (an arrest, a removal, fraud) is caught before the AI ever sees it: Ellis plays a fixed, pre-written message, sets that section aside, and passes it to an attorney.
+
+How it works:
+
+- **The voice.** Cartesia's Ink-2 transcribes speech live over a WebSocket, and Sonic speaks the replies. Sonic's word-level timestamps tell Ellis exactly where you interrupted it, so it knows what you didn't hear. It also waits three seconds after your last word before answering, so nobody gets cut off while remembering an old date.
+- **The legal team.** Behind the conversation, four Creao agents work the case like a real firm: a case manager decides what to ask next, a paralegal checks documents against what you said, a docketing clerk tracks deadlines, and a QA reviewer does a final pass. Their playbooks are adapted from Harvey's Legal Agent Benchmark, whose tasks are written by practicing lawyers.
+- **Guardrails in code, not prompts.** Agents can only *propose* changes, and our own code decides which kinds of changes each agent is allowed to make. Anything else is rejected and logged. The case history is append-only, so corrections never overwrite earlier answers. Dates, deadlines, and fees come from a plain rules engine, so no model ever does date math. A clinic can't mark a case ready until you've confirmed every answer.
+- **The finish line.** Ellis builds the filing packet (the N-400, an evidence index, a fee sheet, and a checklist), but it never files anything itself. An attorney reviews it first.
+
+It all runs as one Docker container on a Vultr server, deployed with Coolify: FastAPI serves both the React app and the API, and every push to main redeploys it.

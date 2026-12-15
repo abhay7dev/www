@@ -8,6 +8,24 @@ import { mdsvexOptions } from './src/lib/markdown/options.js';
 import { mdsvexFirst } from './src/lib/markdown/vite-plugin.js';
 
 // CSP hashes for the inline scripts in app.html (Kit only hashes the scripts it generates).
+// Dev only: adding or removing a content file (a post, project, or image) leaves import.meta.glob
+// results cached, so pages look up files that are not in their maps. Start over with a reload.
+const reloadOnContentChange = {
+	name: 'reload-on-content-change',
+	apply: 'serve',
+	configureServer(server) {
+		const reload = (file) => {
+			if (!file.replaceAll('\\', '/').includes('/src/content/')) return;
+			for (const environment of Object.values(server.environments)) {
+				environment.moduleGraph.invalidateAll();
+			}
+			server.ws.send({ type: 'full-reload' });
+		};
+		server.watcher.on('add', reload);
+		server.watcher.on('unlink', reload);
+	}
+};
+
 const inlineScriptHashes = [
 	...readFileSync('src/app.html', 'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)
 ].map(([, code]) => `sha256-${createHash('sha256').update(code).digest('base64')}`);
@@ -20,6 +38,7 @@ export default defineConfig({
 		// Order matters: mdsvex must compile .svx before enhanced-img's markup transform runs.
 		mdsvexFirst(mdsvexOptions),
 		enhancedImages(),
+		reloadOnContentChange,
 		sveltekit({
 			adapter: adapter(),
 			extensions: ['.svelte', '.svx'],
@@ -48,6 +67,7 @@ export default defineConfig({
 					'frame-src': [
 						'https://giscus.app',
 						'https://www.youtube-nocookie.com',
+						'https://player.vimeo.com', // project demo videos, loaded on click
 						'https://platform.twitter.com',
 						'https://syndication.twitter.com'
 					],

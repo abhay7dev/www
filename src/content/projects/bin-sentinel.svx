@@ -1,0 +1,33 @@
+---
+title: Bin Sentinel
+description: Hold trash up to a camera and it tells you which bin it goes in, by your city's rules. Won Best of Collective Foresight Track at Hack to the Future.
+date: 2026-02-28
+order: 7
+images:
+  - src: title.png
+    alt: Bin Sentinel title card
+  - src: detecting.png
+    alt: Bin Sentinel drawing a box around an item held up to the camera
+  - src: recycle.png
+    alt: A recyclable verdict with the city-specific reason
+  - src: special-disposal.png
+    alt: A special disposal verdict for a hazardous item
+videos:
+  - vimeo: 1169363553
+    poster: video.jpg
+    label: Bin Sentinel demo
+stack: [React, TensorFlow.js, FastAPI, Claude, ChromaDB, SQLite]
+links:
+  devpost: https://devpost.com/software/bin-sentinel
+  repo: https://github.com/abhay7dev/bin-sentinel
+---
+
+Every city has different recycling rules, and nobody reads them. Bin Sentinel sits at the bin: hold an item up to the camera and it tells you whether it's recyclable, trash, compost, or hazardous, and *why*, using the actual guidelines from your city's recycling facility (Seattle, New York City, Chicago, or Los Angeles).
+
+We built it at Hack to the Future, run by the AI Student Collective at UW, and won **Best of Collective Foresight Track**.
+
+How it works:
+
+- **In the browser.** TensorFlow.js runs COCO-SSD on the camera feed, draws a box around the item, and takes a picture once it's steady. Some items COCO-SSD doesn't recognize, so stability and motion checks catch those as well. The frontend is React, Vite, and Tailwind.
+- **On the server.** A FastAPI backend sends the picture and the city's entire Materials Recovery Facility guideline document to Claude (through the Perplexity API) in one request. Claude works out what the item is, checks it against the rules, and explains its answer. Every verdict is logged to SQLite.
+- **The road not taken.** We also built a RAG pipeline (ChromaDB, LangChain, sentence-transformers) that splits the same documents into chunks and retrieves only the relevant ones. It works and has its own endpoint, but sending the whole document turned out simpler and more reliable, so the main scan uses that.

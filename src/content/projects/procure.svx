@@ -1,0 +1,33 @@
+---
+title: Procure
+description: Voice agents that call vendors, negotiate quotes, and close deals for small businesses. Built at Stanford TreeHacks.
+date: 2026-02-15
+order: 2
+images:
+  - src: landing.png
+    alt: Procure's landing page
+  - src: calling-vendors.png
+    alt: The Procure dashboard while its voice agents call vendors
+videos:
+  - vimeo: 1165160449
+    poster: video.jpg
+    label: Procure demo
+stack: [Next.js, React, Prisma, PostgreSQL, ElevenLabs, Twilio, Elasticsearch, OpenAI]
+links:
+  devpost: https://devpost.com/software/procure-jafrn0
+  repo: https://github.com/mk-sriram/treehacks2026
+---
+
+My team built this over a weekend at Stanford TreeHacks 2026.
+
+The idea: small businesses (your local cafe, the barbershop down the street) spend a lot of time and money on procurement, and when money gets tight, that's often what sinks them. Agents are finally good enough to do the tedious part. Procure finds vendors, calls them, plays their quotes off each other, and closes the deal. You just approve the result.
+
+How it works:
+
+- **Finding vendors.** Perplexity Sonar Pro searches from several angles per request and comes back with real suppliers, verified contact info, and citations.
+- **Calling them.** ElevenLabs voice agents phone vendors through Twilio, 5–10 at a time. Three agents split the job: round 1 collects quotes, round 2 negotiates against the competing offers, round 3 confirms the order.
+- **Remembering them.** Elasticsearch stores what every vendor said and searches it two ways at once, by keyword (BM25) and by meaning (vector search), merging the results with Reciprocal Rank Fusion. The agent uses that history in its next negotiation.
+- **Making sense of calls.** GPT-4o-mini turns call transcripts into structured offers, writes a negotiation strategy for each vendor, and turns plain-English requirements into a structured request for quotes.
+- **Closing the loop.** AgentMail emails the winning vendor and listens for their invoice. During the confirmation call, the voice agent can start a USDC payment on Base from a Turnkey wallet. For the demo the payment was simulated (no real money moved), but every step of the pipeline is connected.
+
+The dashboard is Next.js 16 with Tailwind and shadcn/ui. It streams the agent's progress live over Server-Sent Events, so you can watch the calls happen. Recharts draws the quote comparisons. Runs, vendors, offers, and transcripts live in Neon Postgres through Prisma.

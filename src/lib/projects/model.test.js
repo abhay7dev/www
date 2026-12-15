@@ -16,6 +16,35 @@ describe('projects', () => {
 		expect(projects.map((p) => p.slug)).toEqual(['new', 'a', 'b']);
 	});
 
+	test('puts ordered projects first, lowest order first, then the rest newest first', () => {
+		const projects = build({
+			'old.svx': project('2020-01-01', { order: 2 }),
+			'top.svx': project('2019-01-01', { order: 1 }),
+			'new.svx': project('2026-05-01'),
+			'mid.svx': project('2025-05-01')
+		});
+		expect(projects.map((p) => p.slug)).toEqual(['top', 'old', 'new', 'mid']);
+		expect(() => build({ 'x.svx': project('2026-01-01', { order: 0 }) })).toThrow(/order/);
+	});
+
+	test('resolves videos and their posters in the project folder', () => {
+		const files = ['x.svx', 'x/demo.mp4', 'x/still.png'];
+		const video = (extra) => ({
+			videos: [{ src: 'demo.mp4', poster: 'still.png', label: 'Demo', ...extra }]
+		});
+		const [p] = build({ 'x.svx': project('2026-01-01', video()) }, files);
+		expect(p.videos).toEqual([{ src: 'x/demo.mp4', poster: 'x/still.png', label: 'Demo' }]);
+		expect(() =>
+			build({ 'x.svx': project('2026-01-01', video({ src: 'gone.mp4' })) }, files)
+		).toThrow(/does not exist/);
+		expect(() => build({ 'x.svx': project('2026-01-01', video({ label: '' })) }, files)).toThrow(
+			/label/
+		);
+		expect(() =>
+			build({ 'x.svx': project('2026-01-01', video({ src: 'still.png' })) }, files)
+		).toThrow(/mp4/);
+	});
+
 	test('resolves images in the project folder and normalizes links', () => {
 		const [p] = build(
 			{

@@ -8,9 +8,11 @@ const FIELDS = new Set([
 	'description',
 	'date',
 	'images',
+	'videos',
 	'stack',
 	'links',
 	'draft',
+	'order',
 	'toc'
 ]);
 const LINKS = new Set(['repo', 'live', 'devpost']);
@@ -29,6 +31,37 @@ function validateImages(images = [], slug, source, files) {
 		}
 		if (!files.has(file)) fail(source, `image ${file} does not exist`);
 		return { src: file, alt };
+	});
+}
+
+// Videos follow the images in the carousel. Each is a file in the project folder (`src`) or a
+// YouTube or Vimeo id, loaded only on click. The poster is a raster image in the same folder.
+const VIDEO_SOURCES = ['src', 'youtube', 'vimeo'];
+function validateVideos(videos = [], slug, source, files) {
+	if (!Array.isArray(videos))
+		fail(source, '"videos" must be a list of { src | youtube | vimeo, poster, label }');
+	return videos.map((video) => {
+		if (video === null || typeof video !== 'object')
+			fail(source, 'each video needs a source, poster, and label');
+		const given = VIDEO_SOURCES.filter((key) => video[key] !== undefined);
+		if (given.length !== 1) fail(source, 'each video needs exactly one of src, youtube, or vimeo');
+		const kind = given[0];
+		const id = requireLine(String(video[kind]), source, `videos[].${kind}`);
+		const poster = requireLine(video.poster, source, 'videos[].poster');
+		const label = requireLine(video.label, source, 'videos[].label');
+		if (kind === 'src' && (id.includes('/') || !/\.(mp4|webm)$/i.test(id))) {
+			fail(source, `video "${id}" must be an .mp4 or .webm file directly in ${slug}/`);
+		}
+		if (kind === 'youtube' && !/^[\w-]{11}$/.test(id)) fail(source, `invalid YouTube id "${id}"`);
+		if (kind === 'vimeo' && !/^\d+$/.test(id)) fail(source, `invalid Vimeo id "${id}"`);
+		if (poster.includes('/') || !RASTER.test(poster)) {
+			fail(source, `poster "${poster}" must be a raster file directly in ${slug}/`);
+		}
+		for (const name of kind === 'src' ? [id, poster] : [poster]) {
+			if (!files.has(`${slug}/${name}`)) fail(source, `${slug}/${name} does not exist`);
+		}
+		const target = kind === 'src' ? { src: `${slug}/${id}` } : { [kind]: id };
+		return { ...target, poster: `${slug}/${poster}`, label };
 	});
 }
 
@@ -74,6 +107,10 @@ export function buildProjects({ files, metadata, today, includeDrafts }) {
 			const draft = meta.draft ?? false;
 			if (typeof draft !== 'boolean') fail(source, '"draft" must be true or false');
 			const date = parseDate(meta.date, source, 'date');
+			const order = meta.order ?? null;
+			if (order !== null && !(Number.isInteger(order) && order > 0)) {
+				fail(source, '"order" must be a positive whole number');
+			}
 			if (!draft && date > today) fail(source, `"date" ${date} is in the future`);
 			return {
 				source,
@@ -82,13 +119,15 @@ export function buildProjects({ files, metadata, today, includeDrafts }) {
 				description: requireLine(meta.description, source, 'description'),
 				date,
 				draft,
+				order,
 				images: validateImages(meta.images, slug, source, set),
+				videos: validateVideos(meta.videos, slug, source, set),
 				stack: validateStack(meta.stack, source),
 				links: validateLinks(meta.links, source)
 			};
 		})
 		.filter((project) => includeDrafts || !project.draft)
-		.sort((a, b) => (a.date !== b.date ? (a.date < b.date ? 1 : -1) : a.slug < b.slug ? -1 : 1));
+		.sort(byOrderThenDate);
 
 	// Every project body shares /projects, so heading ids must be unique across projects and must
 	// not clash with the ids the page itself uses (layout `main`, and each card and dialog).
@@ -108,6 +147,17 @@ export function buildProjects({ files, metadata, today, includeDrafts }) {
 		}
 	}
 	return projects;
+}
+
+// Projects with `order` come first, lowest first; the rest follow newest first. Ties: slug.
+function byOrderThenDate(a, b) {
+	if (a.order !== b.order) {
+		if (a.order === null) return 1;
+		if (b.order === null) return -1;
+		return a.order - b.order;
+	}
+	if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+	return a.slug < b.slug ? -1 : 1;
 }
 
 const headingIds = (toc = []) => toc.flatMap((item) => [item.id, ...headingIds(item.children)]);

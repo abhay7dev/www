@@ -1,0 +1,37 @@
+---
+title: This website
+description: The fifth version of my personal site, with an ASCII Space Needle and Conway's Game of Life running behind the pages.
+date: 2026-12-14
+order: 1
+images:
+  - src: home.png
+    alt: The homepage in dark mode, with the ASCII Space Needle beside my name
+  - src: space-needle-full.png
+    alt: The Space Needle in full screen, drawn entirely in colored text characters
+  - src: post.png
+    alt: A blog post in dark mode, with the table of contents beside it
+  - src: projects.png
+    alt: The projects grid
+  - src: project-popup.png
+    alt: A project opened in its popup, with a screenshot carousel
+  - src: post-light.png
+    alt: The same blog post in light mode
+  - src: home-light.png
+    alt: The homepage in light mode over the Game of Life
+  - src: experience.png
+    alt: The experience timeline
+stack: [SvelteKit, Svelte, mdsvex, Bun, Cloudflare Pages, Catppuccin]
+links:
+  repo: https://github.com/abhay7dev/www
+  live: https://abhay7.dev
+---
+
+You're looking at it. This is the fifth version of my personal site: a homepage, a blog, and pages for my projects and experience.
+
+**Behind the pages.** Every page except the blog has a simulation running in the background, and you can switch between them. One is Conway's Game of Life: click anywhere and a random pattern appears under your cursor, glowing green. The other is the Space Needle, made from about 24,000 sampled points in 3D, lit, and drawn as colored text characters. It builds itself from the ground up when it appears. In full screen (press F on the homepage) the camera flies in, and you can drag to spin it, zoom, and look up at its underside.
+
+**Static, but feels like an app.** Every page is rendered to plain HTML when the site is built, so everything is readable even with JavaScript off. With JavaScript on, it moves between pages like an app, with transitions between them. The blog is written in Markdown (mdsvex) with syntax highlighting, math, diagrams, and callouts all handled at build time. It has an RSS feed with the full posts, generated social preview cards, and GitHub-backed comments.
+
+**The details.** The colors are [Catppuccin](https://catppuccin.com) (Mocha for dark mode, Latte for light), and switching themes spreads the new one in a circle out from the toggle. There are keyboard shortcuts for getting around, and the analytics are my own Umami instance: no cookies, no consent banner.
+
+It's built with SvelteKit and Bun and hosted on Cloudflare Pages. The [About](/about) page has more about how it's put together.

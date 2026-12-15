@@ -1,0 +1,26 @@
+---
+title: AI Gearbox
+description: AI tools for studying (book search, a website summarizer, and a spell checker) in one place. Won Best Use of AI in Education at MLH's month-long hackathon.
+date: 2023-12-31
+order: 12
+images:
+  - src: home.png
+    alt: AI Gearbox home page
+  - src: book-search.png
+    alt: The book search tool
+  - src: summarizer.png
+    alt: The website summarizer
+  - src: spell-check.png
+    alt: The spell checker
+videos:
+  - youtube: wGLcZCJCRCU
+    poster: video.jpg
+    label: AI Gearbox demo
+stack: [Bun, Elysia, JavaScript, RapidAPI]
+links:
+  devpost: https://devpost.com/software/ai-gearbox
+---
+
+As students who used AI to study, we were tired of the tools being scattered across a dozen sites, each with its own subscription. AI Gearbox puts a few of them in one place: a book search, a website summarizer, and a spell checker.
+
+We built it for MLH's month-long hackathon in December 2023 and won **Best Use of AI in Education**. We started late and had to work around limits on server hosting and API subscriptions, so it's a short demo rather than a finished product. It runs on Bun with Elysia, with APIs from RapidAPI.

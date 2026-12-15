@@ -1,0 +1,22 @@
+---
+title: TerraTest
+description: Could you live on that planet? A habitability score and an AI survival guide for any planet. Built at the EMP Fall 2024 hackathon.
+date: 2024-09-08
+order: 11
+images:
+  - src: home.png
+    alt: TerraTest title screen with Earth in space
+  - src: inputs.png
+    alt: Sliders for water, atmosphere, temperature, geological activity, and magnetic field
+  - src: score.png
+    alt: A survivability score of 95 with an explanation for each factor
+stack: [Node.js, Express, EJS, Python, OpenAI]
+links:
+  devpost: https://devpost.com/software/terratest
+---
+
+A team of four of us built this at SpaceHack, the EMP Fall 2024 hackathon. Pick a planet in our solar system, or enter your own numbers, and TerraTest gives it a habitability score along with an AI-written survival guide for living there.
+
+The core is the score itself. We researched the question with sources like NASA and the Kennedy Space Center, narrowed it down to the seven factors that matter most, and weighted them: water and an atmosphere count for much more than geological activity. The formula also has to cope when a factor is missing, since real data about planets is patchy (and we only have one example of a planet that works).
+
+A Python backend does the math and asks OpenAI for the survival guide. The frontend is an Express server rendering EJS templates. Getting the Python and JavaScript halves to talk to each other was harder than we expected.

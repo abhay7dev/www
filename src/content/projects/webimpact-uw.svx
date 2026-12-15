@@ -1,0 +1,14 @@
+---
+title: Local Dance School Website
+description: A website for a local dance school, built with a UW club in a team of about ten.
+date: 2026-06-02
+order: 9
+stack: [Next.js, Tailwind CSS, Sanity, Framer Motion, Vercel]
+links:
+  repo: https://github.com/webimpactuw/kkds
+  live: https://kkds-blond.vercel.app
+---
+
+Through WebImpact, a UW club that builds websites for local organizations, I worked on a site for a local dance school. The team had about ten people: developers, designers, and a product manager. We worked like a real client project, showing the school our progress and changing things based on their feedback over and over.
+
+I led the development side and made sure the features were built properly. The site is Next.js and Tailwind, animated with Framer Motion, and hosted on Vercel. The content lives in Sanity, so the school can update the site and upload files themselves without needing us.

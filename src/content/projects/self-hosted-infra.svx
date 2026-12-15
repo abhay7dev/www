@@ -1,0 +1,14 @@
+---
+# TODO(Abhay): the date is a placeholder (only used for sorting, and `order` sorts first).
+title: Self-hosted infrastructure
+description: My own mail server and app platform on Oracle Cloud, behind Cloudflare.
+date: 2025-01-01
+order: 6
+stack: [Docker, Postfix, Dovecot, Coolify, Linux, Oracle Cloud, Cloudflare]
+---
+
+I run my own infrastructure on Oracle Cloud: a mail server and a platform for deploying my apps.
+
+**Mail server.** I ran my own email server for about two years, with roughly 99.8% uptime by my estimate, sending and receiving real mail the whole time. It's a Postfix and Dovecot stack in Docker on a Linux VM, deployed and configured with Docker Compose, so rebuilding it is one command instead of an afternoon. Most of the work was in DNS: MX, SPF, DKIM, and DMARC records across several services, so that other mail servers would trust my mail instead of sending it straight to spam.
+
+**Coolify.** To deploy my own apps, I set up [Coolify](https://coolify.io) on an Oracle Cloud VPS, which meant configuring DNS records, Docker, and reverse proxies. Nothing connects to the server directly. Traffic comes in through Cloudflare Tunnels, which keeps the server's IP address hidden, and Cloudflare Zero Trust checks who you are before you reach anything.

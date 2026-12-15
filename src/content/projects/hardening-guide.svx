@@ -1,0 +1,13 @@
+---
+# TODO(Abhay): the date is a placeholder (only used for sorting, and `order` sorts first).
+# Name the competition if you want to.
+order: 10
+title: OS and service hardening guide
+description: A 4,500-word guide to locking down Linux and Windows machines, written for my cybersecurity competition team.
+date: 2025-01-01
+stack: [Linux, Windows, Bash, PowerShell]
+---
+
+For a cybersecurity competition, I wrote my team a hardening guide of more than 4,500 words: how to lock down Linux and Windows systems, with explanations of why each step matters and the exact commands to run.
+
+It came with scripts and checklists for both platforms that cover user policies, firewalls, and business services. It also gets into deeper defenses like audit logging, NX bit enforcement, and protections in the Windows registry. We finished 14th out of 1,389 teams.

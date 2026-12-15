@@ -1,0 +1,26 @@
+---
+title: Skribbl.io in Java
+description: A clone of the drawing-and-guessing game, with its own networking protocol and end-to-end encryption.
+date: 2025-04-30
+order: 5
+images:
+  - src: drawing.png
+    alt: A game in progress, with a drawing on the canvas and the color palette below
+  - src: lobby.png
+    alt: The lobby list with a password prompt for a private lobby
+  - src: wireshark.png
+    alt: Wireshark capturing the game's traffic, which is encrypted
+videos:
+  - src: demo.mp4
+    poster: drawing.png
+    label: Demo of an encrypted game, with Wireshark capturing the traffic
+stack: [Java, Swing, Sockets]
+links:
+  repo: https://github.com/abhay7dev/skribbl-io-java
+---
+
+A remake of [skribbl.io](https://skribbl.io), the game where one person draws and everyone else races to guess the word, written from scratch in Java.
+
+There's no game framework. Players connect over plain Java sockets using a networking protocol I designed, and the traffic is end-to-end encrypted with a modified version of the Signal protocol. The interface is Java Swing, wired into the networking code so that several players can draw and guess live.
+
+In the demo video, players join a password-protected lobby and draw a round while Wireshark captures the encrypted traffic between them.

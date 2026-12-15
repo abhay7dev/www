@@ -34,10 +34,19 @@ export const contact = {
 	github: 'https://github.com/abhay7dev',
 	linkedin: 'https://linkedin.com/in/abhaygbhat',
 	x: 'https://x.com/abhaygb7',
-	// Disabled until supplied: set to a mailto: URL / résumé path to show them.
-	email: null,
+	// Discord and Spotify profile URLs hold numeric/opaque ids, so the usernames are listed too.
+	discord: 'https://discord.com/users/727594745878151239',
+	discordName: 'misterchief7',
+	spotify: 'https://open.spotify.com/user/31orueggpay2u4cvz2ujfmlyd63e',
+	spotifyName: 'iusearchbtw7',
+	// An address (or a mailto: URL); null hides it. Résumé: a path, null until supplied.
+	email: 'me@abhay7.dev',
 	resume: null
 };
+
+/** The address without `mailto:`, and the link to it. */
+export const emailAddress = (email) => email.replace(/^mailto:/, '');
+export const mailto = (email) => `mailto:${emailAddress(email)}`;
 
 // Giscus comments (GitHub Discussions on this repo, category "Blog Post"). The IDs come from
 // https://giscus.app. giscus.json at the repo root limits which origins may embed them.

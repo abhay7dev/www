@@ -2,14 +2,16 @@
 	import IconBrandGithub from '@tabler/icons-svelte-runes/icons/brand-github';
 	import IconBrandLinkedin from '@tabler/icons-svelte-runes/icons/brand-linkedin';
 	import IconBrandX from '@tabler/icons-svelte-runes/icons/brand-x';
+	import IconMail from '@tabler/icons-svelte-runes/icons/mail';
 	import Head from '#lib/components/Head.svelte';
-	import { contact, site } from '#lib/site.js';
+	import { contact, mailto, site } from '#lib/site.js';
 
 	const socials = [
+		contact.email && { href: mailto(contact.email), label: 'Email', icon: IconMail },
 		{ href: contact.github, label: 'GitHub', icon: IconBrandGithub },
 		{ href: contact.linkedin, label: 'LinkedIn', icon: IconBrandLinkedin },
 		{ href: contact.x, label: 'X', icon: IconBrandX }
-	];
+	].filter(Boolean);
 </script>
 
 <Head title={site.name} description={site.description} path="/" />

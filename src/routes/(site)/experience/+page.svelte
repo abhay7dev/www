@@ -1,23 +1,20 @@
 <script>
 	import Head from '#lib/components/Head.svelte';
 	import { formatMonth } from '#lib/blog/format.js';
-	import { experience } from '../../../content/experience.js';
+
+	let { data } = $props();
 </script>
 
-<Head
-	title="Experience"
-	description="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor."
-	path="/experience"
-/>
+<Head title="Experience" description="Abhay's professional experience" path="/experience" />
 
 <h1>Experience</h1>
 
 <ol class="timeline">
-	{#each experience as item, i (item.role + item.start)}
+	{#each data.experience as item, i (item.role + item.start)}
 		<li class:current={!item.end} style:--i={i}>
 			<p class="when">
 				<time datetime={item.start}>{formatMonth(item.start)}</time>
-				<span aria-hidden="true">–</span>
+				<span aria-hidden="true">-</span>
 				{#if item.end}
 					<time datetime={item.end}>{formatMonth(item.end)}</time>
 				{:else}
@@ -29,7 +26,9 @@
 				<p class="org">
 					{#if item.link}<a href={item.link}>{item.org}</a>{:else}{item.org}{/if}
 				</p>
-				<p>{item.summary}</p>
+				<!-- Markdown rendered at build time (+page.server.js) from the site's own experience.js. -->
+				<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+				<div class="summary">{@html item.summary}</div>
 			</div>
 		</li>
 	{/each}
@@ -100,7 +99,8 @@
 		margin: 0.25rem 0 0.75rem;
 		color: var(--text-muted);
 	}
-	.what > :last-child {
+	.what > :last-child,
+	.summary > :global(:last-child) {
 		margin-block-end: 0;
 	}
 	/* Phones: the rule moves to the left edge and the dates sit above each role. */

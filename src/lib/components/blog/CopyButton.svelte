@@ -1,15 +1,17 @@
 <script>
-	// Mounted into each code block's header by enhanceCode (so it never exists without JS).
+	// Mounted into each code block's header by enhanceCode (so it never exists without JS), and
+	// used on Contact with `text` (rendered only after hydration there).
 	import IconCheck from '@tabler/icons-svelte-runes/icons/check';
 	import IconCopy from '@tabler/icons-svelte-runes/icons/copy';
 
-	let { code } = $props(); // the <code> element; line numbers are CSS, so never copied
+	// code: the <code> element (line numbers are CSS, so never copied); or text: a plain string.
+	let { code, text, label = 'Copy code' } = $props();
 	let copied = $state(false);
 	let timer;
 
 	async function copy() {
 		try {
-			await navigator.clipboard.writeText(code.innerText.replace(/\n$/, ''));
+			await navigator.clipboard.writeText(text ?? code.innerText.replace(/\n$/, ''));
 		} catch {
 			return; // clipboard blocked: leave the icon as it was
 		}
@@ -23,7 +25,7 @@
 	class="icon-button copy-button"
 	type="button"
 	onclick={copy}
-	aria-label={copied ? 'Copied' : 'Copy code'}
+	aria-label={copied ? 'Copied' : label}
 >
 	{#key copied}
 		<span class="swap">

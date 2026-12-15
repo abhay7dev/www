@@ -3,6 +3,13 @@ title: Local Dance School Website
 description: A website for a local dance school, built with a UW club in a team of about ten.
 date: 2026-06-02
 order: 9
+images:
+  - src: home.png
+    alt: The dance school's homepage, with the school's name beside an illustration of a Kuchipudi dancer
+  - src: figma.png
+    alt: The site's Figma file, with page designs for phone, tablet, and desktop
+  - src: contact.png
+    alt: The contact form next to a map of the studio
 stack: [Next.js, Tailwind CSS, Sanity, Framer Motion, Vercel]
 links:
   repo: https://github.com/webimpactuw/kkds

@@ -5,7 +5,12 @@ order: 10
 title: OS and service hardening guide
 description: A 4,500-word guide to locking down Linux and Windows machines, written for my cybersecurity competition team.
 date: 2025-01-01
+images:
+  - src: gist.png
+    alt: The General User System Hardening Guide on GitHub Gist, opening with its table of contents
 stack: [Linux, Windows, Bash, PowerShell]
+links:
+  repo: https://gist.github.com/abhay7dev/df0e105415c5123514cef46933ab7257
 ---
 
 For a cybersecurity competition, I wrote my team a hardening guide of more than 4,500 words: how to lock down Linux and Windows systems, with explanations of why each step matters and the exact commands to run.

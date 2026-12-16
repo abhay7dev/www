@@ -7,7 +7,7 @@
 	import { contact, mailto, site } from '#lib/site.js';
 
 	const socials = [
-		contact.email && { href: mailto(contact.email), label: 'Email', icon: IconMail },
+		contact.emails[0] && { href: mailto(contact.emails[0]), label: 'Email', icon: IconMail },
 		{ href: contact.github, label: 'GitHub', icon: IconBrandGithub },
 		{ href: contact.linkedin, label: 'LinkedIn', icon: IconBrandLinkedin },
 		{ href: contact.x, label: 'X', icon: IconBrandX }

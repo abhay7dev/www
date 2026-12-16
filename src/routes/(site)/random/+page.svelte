@@ -6,5 +6,14 @@
 
 <h1>Random</h1>
 
-<p><em>Nothing here yet :)</em></p>
+<p class="intro">
+	<em>Nothing here yet :)</em>
+</p>
 <p>Will probably upload some of my music and put other random things</p>
+
+<style>
+	.intro {
+		color: var(--text-muted);
+		margin-block-end: 2rem;
+	}
+</style>

@@ -5,7 +5,7 @@
 
 <Head
 	title="About"
-	description="About Abhay Bhat: computer science at the University of Washington, systems and infrastructure, hackathons."
+	description="About Abhay Bhat - A computer science at the University of Washington"
 	path="/about"
 />
 
@@ -13,6 +13,31 @@
 
 <!-- TODO(Abhay): an intro paragraph in your own voice goes here. The bullets below are facts from
      your notes; reword freely. Markdown headings here render one level down (`#` is h2). -->
+
+Hello, and welcome to my site. My name is Abhay, though you may know me by a different name depending on how you have run into me.
+
+I am, first and foremost, a student, and always will be. I am currently formally studying Computer Science at the University of Washington in Seattle at the [Paul G. Allen School of Computer Science & Engineering](https://www.cs.washington.edu/). Since I was young, I have sought to understand the constantly changing Earth we live in. 
+
+<em>This about me is still in progress (as of Tuesday Dec 15, 2026) </em>
+
+<!--
+
+Computers and technology have always been an integral part of my life. At no point in my conscious life was the iPhone anything but ubiquitous. Among my earliest memories is toying with [Chess Titans](https://en.wikipedia.org/wiki/Chess_Titans) on a Windows 7 Toshiba laptop, wondering how a black box can make a three dimensional image appear on an otherwise flat screen. That curiosity never really left, but it has certainly morphed and expanded since that time.
+
+Here are bullet points on what i want to talk about, but im not sure exactly on how to structure it, and transition between these topics:
+
+I want to talk about my time with https://codecombat.com/ as my first foray into understanding computer science, and then how in middle shcool, i joined our programming club. Monumental in my growth was Head First Java, a book my dad had picked up but instead came into my hands. For a 6th grader, it's format was by far the most approachable, and this book taught me java from 2005, showing me audio apis and swing, along with basic networking and OOP most importantly. It got me up and running, showing me the potential of technology. My fondest memories come from using the eclipse ide, following the java game dev tutorial here https://www.youtube.com/watch?v=1gir2R7G9ws&list=PLWms45O3n--6TvZmtFHaCWRZwEqnz2MHa&index=1 (RealTutsGML). It was around this time i signed up for the original replit (back when it's mission and values looked quite different to the AI platform it is today). I didn't always have access to an IDE that could run java, and replit facilitated that environment. but beyond that, it gave me a community, a community where we could share projects and connect with other people looking to build. COVID expanded this especailly, as we all transitioned to school online. At the time, many people on the platform where other students (middle and high schoolers) looking to code, and this non-intimidating atmosphere led to me posting about everything, whether it is a simple command line application, a replit-authenticated stack overflow clone, winning a code ja
+
+As i transitioned into high school, my interested changed. I joined our school's cybersecurity team, which competed in https://www.uscyberpatriot.org/. on replit, i was working intensely on the command line attempting to deploy, and now, those skills came directly into play as i began competing in competitions where I was given virtual machines that i needed to clean up and secure. Basic cybersecurity across windows, linux, and windows server came into play, and I dove into this new part of tech that includes ctfs and research. But the bigger impact came with my introduction to Linux as a personal OS.
+
+Linux seemed interesting and fun to work with, and was something new compared to windows. It seemed faster and less bloated, and with my ever-increasing interest in privacy, installing it on my own computer became my next big goal. I researched and researched and researched (and the time i put in there have become a core part of how i look to build software today). I wanted to dual boot linux, and i wanted a distro that seemed perfect for me - and i chose arch linux. I deleted and installed and deleted and installed virtual machines, practicing the manual installation process. Learning about the desktop experience on linux, playing with i3 and other terminals, and ulimately settling on KDE plasma. I try to install it the first time - i cant. My drives seem messed up, nothing like the tutorials i watched. i panicked, i looked everywhere, searching for information on my specific computer, and anything. Just when i had given up, i noticed a setting for hardware raid enabled on my computer, and disabling that was the solution. The rest is history. I installed arch linux in a dual boot setup, documenting the entire process here: https://github.com/abhay7dev/Arch-Install-Guide/blob/main/KDE%20Plasma%2BWindows.md. I spent 3 years running that system, adapting it over time. I istalled hyprland as it began it's rise to where it is today, and i have even contributed to its website. https://github.com/garuda-linux/firedragon is the browser i used, and i installed countless, countless software. I remember updating after a month once, and it resulted in me borking my system, laving it unable to book. arch-chroot usb has saved me more times than i can count.
+
+With the collision of linux and my first personal phone, my interested was drawn to personal security and privacy. Youtubers like techlore formed my habits at the time immensely, and along linux, i have become a fervent supporter of FOSS software. f-droid was my go-to for apps, and i looked to degoogle in every way possible. I am passionate about this.
+
+Throughout high school, along with linux, i continued to build projects .I did a hackathon with my friends on microsoft's campus, and i always looked to learn and understand. I kept reading, chekcing out books from the library (head first ruby, i remember reading quite fondly).
+
+Mu time in high school was smashed by AI, completely changing the game. As a study tool, chatgpt accelerated my learning, answering any question i had about ap biology. Coding harnesses arrived in the middle of my high school senior year, and building had become easier than ever before.
+-->
 
 # Meta
 

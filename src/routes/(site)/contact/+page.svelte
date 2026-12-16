@@ -17,13 +17,13 @@
 
 	// Each service gets its own Catppuccin color, spread around the palette.
 	const links = [
-		contact.email && {
-			href: mailto(contact.email),
+		...contact.emails.map((email) => ({
+			href: mailto(email),
 			label: 'Email',
-			detail: emailAddress(contact.email),
+			detail: emailAddress(email),
 			color: 'var(--ctp-peach)',
 			icon: IconMail
-		},
+		})),
 		{
 			href: contact.github,
 			label: 'GitHub',

@@ -1,11 +1,9 @@
 export const site = {
 	origin: 'https://abhay7.dev',
 	name: 'Abhay Bhat',
-	// Placeholder until the user writes a real site description.
 	description: 'Personal website and blog of Abhay Bhat.',
 	repo: 'https://github.com/abhay7dev/www',
-	// Placeholder until the user writes the homepage tagline.
-	tagline: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod.'
+	tagline: 'Hi! It\'s nice to meet you. Welcome to my corner of the w3 :)'
 };
 
 /** Primary navigation, in display order. The site name in the header links home. */
@@ -39,8 +37,9 @@ export const contact = {
 	discordName: 'misterchief7',
 	spotify: 'https://open.spotify.com/user/31orueggpay2u4cvz2ujfmlyd63e',
 	spotifyName: 'iusearchbtw7',
-	// An address (or a mailto: URL); null hides it. Résumé: a path, null until supplied.
-	email: 'me@abhay7.dev',
+	// Addresses (or mailto: URLs); the first is the primary, the only one shown off the Contact
+	// page. An empty list hides email. Résumé: a path, null until supplied.
+	emails: ['me@abhay7.dev', 'abhayb7@cs.washington.edu'],
 	resume: null
 };
 

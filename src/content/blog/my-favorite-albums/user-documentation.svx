@@ -11,7 +11,6 @@ tags: [documentation, tutorial]
 </script>
 
 # What is the My Favorite Albums App
-
 <Intro />
 
 You are a user looking to use the My Favorite Albums website to learn about another person's music preferences and rankings. You can potentially find new music, and also compare the ratings against your own. In this documentation and the linked website, you will be looking at Holstrom's music ratings specifically. You do not need programming or data analytics experience - just the ability to interpret graphs.
@@ -19,15 +18,15 @@ You are a user looking to use the My Favorite Albums website to learn about anot
 The software is able to perform a pre-defined set of analytics on the website's data. The actions include showing you some statistics on the analyzed dataset, showing you number one albums for a range of years, getting a ranking of all albums in a year, getting the ratings for albums by a specific artist, getting his favorite artists, comparing different artist ratings, and getting his top-rated albums not owned on a Vinyl.
 
 > [!NOTE]
-> The Website is accessible at this URL: [https://cholstro.shinyapps.io/shiny-music](https://cholstro.shinyapps.io/shiny-music)
+> The Website is accessible at this URL: [https://cholstro.shinyapps.io/shiny-music](https://cholstro.shinyapps.io/shiny-music).
 
 <!-- The software uses dropdown menus, year-range sliders, checkboxes, and Submit buttons to collect user selections. Different tabs provide different controls depending on the type of analysis available. -->
 
 To use the website effectively, there are a few structural details that need to be understood.
 - An Album Ranking is a ranking of an album relative to other albums in a specific year. For example, in this data set, both `Weezer (Blue Album)` and `August and Everything After` are Ranked #1. The difference is that `Weezer (Blue Album)` is for 1994 and `August and Everything After` is for 1993.
-- An Album Rating is a numerical evaluation of an album out of 10, with higher numbers being better. For example, `Bleed Out` by The Mountain Goats is rated 8/10
-  - Albums can receive the same rating, but have different rankings depending on the year they are released.
-- An Album Not Owned on Vinyl is an album that is not physically owned as a Vinyl Record
+- An Album Rating is a numerical evaluation of an album out of 10, with higher numbers being better. For example, `Bleed Out` by The Mountain Goats is rated 8/10.
+    - Albums can receive the same rating, but have different rankings depending on the year they are released.
+- An Album Not Owned on Vinyl is an album that is not physically owned as a Vinyl Record.
 
 My Favorite Albums allows for analytics on custom data sets (such as your own ratings of albums), though it requires some technical background. See the [Developer Documentation](./developer-documentation) for more information.
 
@@ -35,105 +34,77 @@ The data points being used as an example reflect the original creator's own rati
 
 # User Guides
 
-## How to access the “My Favorite Albums” Website:
-
-1. Navigate to [https://cholstro.shinyapps.io/shiny-music/](https://cholstro.shinyapps.io/shiny-music/) in your web browser of choice. After a couple seconds, it will load and look akin to the following
+## How to access the “My Favorite Albums” Website
+1. Navigate to [https://cholstro.shinyapps.io/shiny-music/](https://cholstro.shinyapps.io/shiny-music/) in your web browser of choice. After a couple seconds, the page loads.
 
     ![The My Favorite Albums home page, with a row of tabs and a welcome message listing 944 albums and 470 artists](./user-documentation/home.png)
 
-## How to use the Number One Albums analysis tool:
-
-1. Click on the “Number One Albums Tab”
-
-    You will see something akin to the following. This page contains Chris’ (the site’s author) favorite/number 1 album per year based on Album release date.
+## How to use the Number One Albums analysis tool
+1. Click on the “Number One Albums Tab”. You will see something akin to the following. This page contains Chris’ (the site’s author) number one album for each year, based on album release date on Album release date.
 
     ![The Number One Albums tab, with a year slider above a table of one album and artist per year](./user-documentation/number-one-albums.png)
-
 2. If you want to filter to albums from specific years, drag the left and right sliders under the “Choose the Years” header to adjust the filtering. For example, to see number one albums from 2005 to 2017, select the following.
 
     ![The Choose the Years slider with its handles at 2005 and 2017](./user-documentation/number-one-albums-slider.png)
 
-## How to use the Top Albums by Year analysis tool:
-
-1. Click on the “Top Albums by Year Tab”
-
-    You will see something akin to the following. This page allows you to see a list of Chris’ rated albums in a list ordered from highest rated to lowest rated for a specific year.
+## How to use the Top Albums by Year analysis tool
+1. Click on the “Top Albums by Year Tab”. You will see something akin to the following. This page allows you to see a list of Chris’ rated albums in a list ordered from highest rated to lowest rated for a specific year.
 
     ![The Top Albums by Year tab, with a year drop-down menu set to 1993 and a Submit button](./user-documentation/top-albums-by-year.png)
-
 2. Click the arrow icon to open the drop-down menu and choose the year you want to look at.
-
-3. Click **Submit**. You will see a list of albums and their ranking based on Chris’ ratings of the albums
+3. Click **Submit**. You will see a list of albums and their ranking based on Chris’ ratings of the albums.
 
     ![The ranked table of albums and artists for 2022, starting with Asphalt Meadows by Death Cab for Cutie](./user-documentation/top-albums-2022.png)
 
-## How to use the Artists’ Albums tool:
-
-1. Click on the “Artists’ Albums” tab
+## How to use the Artists’ Albums tool
+1. Click on the “Artists’ Albums” tab.
 
     ![The Artists' Albums tab, with a drop-down menu of bands and artists and a Submit button](./user-documentation/artists-albums.png)
-
 2. Click on the drop-down menu and choose the band or artist to view.
-
 3. Click **Submit**. You will see all albums by the artist Chris has rated.
 
     ![A table of 12 albums by The Decemberists with their years and ratings, and an average rating of 8.92](./user-documentation/artists-albums-decemberists.png)
 
-## How to use the Favorite Artists tool:
-
-1. Click on the “Favorite Artists” tab. You will see something akin to the following
+## How to use the Favorite Artists tool
+1. Click on the “Favorite Artists” tab. You will see something akin to the following.
 
     ![The Favorite Artists tab, with a minimum number of albums drop-down menu, a checked "Exclude EPs and Live Albums" checkbox, and a Submit button](./user-documentation/favorite-artists.png)
-
-
 2. Click on the drop-down menu and choose the minimum number of albums that would need to be rated in order to be ranked.
-
-    1. If you do not want to Exclude EPs and Live Albums, uncheck the checkbox.
-
+    - If you do not want to Exclude EPs and Live Albums, uncheck the checkbox.
 3. Click the “Submit” button. You will see something akin to the following. The output sorts artists by average rating in descending order, and all of them have at least as many albums rated as selected in the drop-down menu.
 
     ![A table of artists with their average ratings and number of albums, led by Elliott Smith at 9.29](./user-documentation/favorite-artists-results.png)
 
-## How to use the Artist Comparison tool:
-
-1. Click on the “Artist Comparison” tab. You will see something akin to the following. Two artists will be randomly selected. This tool presents a graph with both the first and second artists’ albums plotted, with the x axis being release date for the album and y axis being its rating out of ten. With this tool, one can compare ratings of two artists over time.
+## How to use the Artist Comparison tool
+1. Click on the “Artist Comparison” tab. You will see something akin to the following. Two artists are randomly selected. This tool presents a graph with both the first and second artists’ albums plotted, with the x axis being release date for the album and y axis being its rating out of ten. With this tool, one can compare ratings of two artists over time.
 
     ![The Artist Comparison tab, with two artist drop-down menus above a graph of ratings by year that has one point for each artist](./user-documentation/artist-comparison.png)
-
-2. Click the drop-down menu under the “First band or artist” section. Here, you can select the first artist to analyze.
-
-3. Click the drop-down menu under the “Second band or artist” section. Here, you can select the second artist to analyze. You will see a comparison of the first and second artists, with their albums and corresponding ratings plotted over their release years.
+2. Click the drop-down menu under the “First band or artist” section. Select the first artist to analyze.
+3. Click the drop-down menu under the “Second band or artist” section. Select the second artist to analyze.
 
     ![Line graph comparing album ratings for The Decemberists and Mason Jennings from 1998 to 2025](./user-documentation/artist-comparison-results.png)
 
-## How to use the Vinyl tool:
-
-1. Click on the “Vinyl” tab. You will see something akin to the following. This tool allows one to see Chris’ “Top-Rated Albums Not Owned on Vinyl”
-
+## How to use the Vinyl tool
+1. Click on the “Vinyl” tab. This tool allows one to see Chris’ “Top-Rated Albums Not Owned on Vinyl”.
 2. Click the drop-down menu to select the minimum rating for the albums to display.
-
-3. Click “Submit”. Following this, one will see all the albums Chris rates at the minimum rating or above
+3. Click “Submit”. Following this, one will see all the albums Chris rates at the minimum rating or above.
 
     ![The Vinyl tab set to "8 and higher", listing albums, artists, and ratings](./user-documentation/vinyl.png)
 
 # Reference
 
 ## Terms used throughout the App
-
 <Terms />
 
 # FAQ
 
 ## How do I access the My Favorite Albums app?
-
-Visit [https://cholstro.shinyapps.io/shiny-music/](https://cholstro.shinyapps.io/shiny-music/)
+Visit [https://cholstro.shinyapps.io/shiny-music/](https://cholstro.shinyapps.io/shiny-music/).
 
 ## How can I see statistics for my own favorite albums?
-
-See the [developer guide on adding your own CSV file](/blog/my-favorite-albums/developer-documentation#using-your-own-data-with-your-own-csv-file)
+See the [developer guide on adding your own CSV file](/blog/my-favorite-albums/developer-documentation#using-your-own-data-with-your-own-csv-file).
 
 ## How do I handle the “Disconnected from Server” error?
-
 You may have been away from the page for an extended period of time. You can click the blue “Reload” button to refresh the page and reconnect to the server.
 
 ![Dark notice reading "Disconnected from the server." with a blue Reload link below it](./user-documentation/disconnected-from-server.png)

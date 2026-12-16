@@ -12,31 +12,30 @@ tags: [documentation, tutorial, r]
 </script>
 
 # What is the My Favorite Albums App & How it Works
-
 <Intro />
 
 This overview describes the My Favorite Albums application, key aspects of the code, how to extend the code, and the structure of the data. To learn more about how to interact with the application, refer to the [User's guide](/blog/my-favorite-albums/user-documentation). To get the most out of this guide, you are, at minimum, expected to:
-* Have basic experience coding with a programming language [Ideally R].
-    * Having a background in development will allow for you to get the most out of this guide. Check out [An Introduction to R](https://intro2r.com/) if you are unfamiliar with the language .
-* Have some experience in data analytics.
-    * You are expected to understand how to read graphs, charts, and other basic forms of data visualization
-* Have an understanding of [Client/Server Architecture](https://en.wikipedia.org/wiki/Client%E2%80%93server_model).
-* Have an understanding of [Git](https://github.com/git-guides). At minimum, given a link to a git repository, you can clone and open it on your local machine.
+- Have basic experience coding with a programming language [Ideally R].
+    - Having a background in development will allow for you to get the most out of this guide. Check out [An Introduction to R](https://intro2r.com/) if you are unfamiliar with the language.
+- Have some experience in data analytics.
+    - You are expected to understand how to read graphs, charts, and other basic forms of data visualization.
+- Have an understanding of [Client/Server Architecture](https://en.wikipedia.org/wiki/Client%E2%80%93server_model).
+- Have an understanding of [Git](https://github.com/git-guides). At minimum, given a link to a git repository, you can clone and open it on your local machine.
 
 > [!NOTE]
-> The code will be available at this URL: [https://github.com/UW-Example-Student/MyFavoriteAlbums](https://github.com/UW-Example-Student/MyFavoriteAlbums)
+> The code will be available at this URL: [https://github.com/UW-Example-Student/MyFavoriteAlbums](https://github.com/UW-Example-Student/MyFavoriteAlbums).
 
-The application is written in the R programming language, with various libraries installed to aid in the data analytics process. 
-* `shiny` - An R Framework for building interactive web apps from R code
-    * UI Elements and their corresponding functionalities are developed with this framework.
-* `dplyr` - A library meant for data-manipulation
-* `ggplot2` - A library meant for plotting data points
-* `plotly` - A library that takes ggplot2 graphs and converts them to web graphs
+The application is written in the R programming language, with various libraries installed to aid in the data analytics process.
+- `shiny` - An R Framework for building interactive web apps from R code.
+    - UI Elements and their corresponding functionalities are developed with this framework.
+- `dplyr` - A library meant for data-manipulation.
+- `ggplot2` - A library meant for plotting data points.
+- `plotly` - A library that takes ggplot2 graphs and converts them to web graphs.
 
-The application's contains most of it's code in the root of the project. 
-- `app.R` - Main entry point for the app, importing libraries and other scripts
-- `app_ui.R` - Define the user interface elements for the application
-- `app_server.R` - Connect the user inputs to analytical functions which operate on the input
+The application's contains most of it's code in the root of the project.
+- `app.R` - Main entry point for the app, importing libraries and other scripts.
+- `app_ui.R` - Define the user interface elements for the application.
+- `app_server.R` - Connect the user inputs to analytical functions which operate on the input.
 - `<Analytical Feature Code>.R` - A collection of data analytics scripts which analyze the underlying dataset.
 
 The dataset exists in a file called `album-rankings.csv` in the `data` directory. The data set contains 8 columns, including the year an album was released, it's ranking, tha album's name, the artist, it's rating,  whether a vinyl for it is owned, whether the album is an EP, and whether the album was recorded live. The R application loads this information into memory, and then the analytical files (the other R files) use the data to identify highly rated albums, calculate average artist ratings, count albums, and compare artists across multiple years. The CSV file is currently hardcoded into the backend, and there is no code that allows for a user to upload their own CSV file. You are able to create a CSV file with a similar structure and direct the code at that CSV file to perform analytics on your own data.
@@ -48,79 +47,56 @@ This application is meant simply for analysis of a predefined set of album ratin
 # Developer Guides
 
 ## How to clone and modify the code
+> [!DANGER]
+> **DISCLAIMER:** UI Elements may not completely follow screenshots seen in this documentation due to differences in version and/or platform.
 
-1. If not already installed, install Git
-
-    - Visit [https://git-scm.com/install/](https://git-scm.com/install/)
-
-2. If not already installed, install R and RStudio
-
-    - See [https://cloud.r-project.org/](https://cloud.r-project.org/) and click on the installer for your operating system
-    - See [https://docs.posit.co/ide/user/download.html](https://docs.posit.co/ide/user/download.html) and click on the installer for your operating system
-    - **DISCLAIMER:** UI Elements may not completely follow screenshots seen in this documentation due to differences in version and/or platform.
-
-3. Open RStudio
-
-4. Click on **File -> New Project -> Version Control -> Git**
-
-5. Paste [https://github.com/UW-Example-Student/MyFavoriteAlbums.git](https://github.com/UW-Example-Student/MyFavoriteAlbums.git) into **Repository URL**. Choose your own project directory name and choose folder to clone the code into
+1. If not already installed, install Git.
+    - Visit [https://git-scm.com/install/](https://git-scm.com/install/).
+2. If not already installed, install R and RStudio.
+    - See [https://cloud.r-project.org/](https://cloud.r-project.org/) and click on the installer for your operating system.
+    - See [https://docs.posit.co/ide/user/download.html](https://docs.posit.co/ide/user/download.html) and click on the installer for your operating system.
+3. Open RStudio.
+4. Click on **File -> New Project -> Version Control -> Git**.
+5. Paste [https://github.com/UW-Example-Student/MyFavoriteAlbums.git](https://github.com/UW-Example-Student/MyFavoriteAlbums.git) into **Repository URL**. Choose your own project directory name and choose folder to clone the code into.
 
     ![RStudio's New Project Wizard on the Clone Git Repository step, with fields for the repository URL, project directory name, and parent folder](./developer-documentation/clone-git-repository.png)
-
 6. Click **Create Project**.
-
-7. In your console, type the following, and then press enter
-
+7. In your console, type the following command, and then press enter:
     ```r
     install.packages(c("shiny", "dplyr", "ggplot2", "plotly"))
     ```
 
     ![RStudio console with the install.packages command typed at the prompt](./developer-documentation/install-packages.png)
-
-8. Open `app.R` from the file explorer
+    - The console is available in the bottom left of the RStudio window. If you do not see it, click on **Console** in the bottom left pane.![Location of RStudio Console](./developer-documentation/rstudio-console-loc.png)
+8. Open `app.R` from the file explorer.
 
     ![RStudio with app.R open in the editor and the project's files listed in the Files pane](./developer-documentation/app-r-in-rstudio.png)
+9. Click **Run App** to see the app in action. It is available in the top right of the editor pane, and looks like a green triangle.
 
-9. Click **Run App** to see the app in action
-
+    ![RStudio with the Run App button highlighted in the top right of the editor pane](./developer-documentation/run-app-button.png)
 10. Open `app_server.R` from the file explorer.
-
-11. Modify line 9 to be the following
-
+11. Modify line 9 to be the following:
     ```r
     HTML("<br><h2>Welcome Tutorial!</h2><p>My Favorite Albums allows you to analayze lists of your favorite albums from multiple years.</p>")
     ```
-
 12. Go back to `app.R` and click **Run App** once more. You will see the following!
 
     ![The app's Home tab, now headed "Welcome Tutorial!", with the counts of albums and artists below](./developer-documentation/welcome-tutorial.png)
 
 ## How to add a new data analysis feature
-
 We will, in this example, count the albums in each year.
-
 1. Click **File -> New File -> R Script**.
-
-2. Paste the following code
-
+2. Paste the following code in the source panel:
     ```r
     albums_per_year <- function() {
       as.data.frame(table(album_data$Year))
     }
     ```
-
-3. Save it as `albums_per_year.R` in the main folder.
-
-4. Open `app.R`.
-
-5. Add `source("albums_per_year.R")` under the other `source()` lines.
-
-6. Save the file
-
-7. Open `app_server.R`
-
-8. Add the following before the last closing brace (“`}`”)
-
+3. Save the file as `albums_per_year.R` in the main folder.
+4. In `app.R`, add `source("albums_per_year.R")` under the other `source()` lines.
+5. Save the `app.R`.
+6. Open `app_server.R`.
+7. Add the following line of code before the last closing brace (“`}`”):
     ```r
     output$year_count_table <- renderTable({
       return(albums_per_year())
@@ -128,67 +104,46 @@ We will, in this example, count the albums in each year.
     ```
 
     ![app_server.R in RStudio with the year_count_table block added just above the final closing brace](./developer-documentation/year-count-server.png)
-
-9. Open `app_ui.R`
-
-10. Between line 29 and 30 (after the `textOutput("total_albums"),` line), add a new line, then paste the following:
-
+8. Open `app_ui.R`.
+9. Between line 29 and 30 (after the `textOutput("total_albums"),` line), add a new line, then paste the following code:
     ```r
     tableOutput("year_count_table"),
     ```
 
     ![app_ui.R in RStudio with the year_count_table output added on line 30, inside the Home tab panel](./developer-documentation/year-count-ui.png)
-
-11. Save all files, and then re-run the app
+10. Save all files, and then re-run the app.
 
     ![The app's Home tab showing a table of the number of albums for each year from 1993 to 2025](./developer-documentation/year-count-home.png)
 
 ## How to add a new UI Tab to the webapp
-
-1. Open `app_ui.R`
-
-2. In the `tabsetPanel()` function call which contains many tabPanels, find the last tab “Vinyl”
-
-3. Add a comma right after its closing `)`
-
-4. Paste the following on a new line after the comma. If pasted in Home earlier, delete that:
-
+1. Open `app_ui.R`.
+2. In the `tabsetPanel()` function call which contains many tabPanels, find the last tab: “Vinyl”.
+3. Add a comma right after its closing `)` (after the closing parenthesis in the "Vinyl" tabPanel).
+4. Paste the following code on a new line after the comma. If this code was pasted in Home earlier, delete that:
     ```r
             tabPanel("My New Tab",
                      htmlOutput("textNewTab"),
                      tableOutput("year_count_table")) # if following along from the previous tutorial
     ```
-
-5. Save the file
-
-6. Open `app_server.R`
-
-7. Add this before the last `}`
-
+5. Save the file `app_ui.R`.
+6. Open `app_server.R`.
+7. Add this code before the last `}`:
     ```r
     output$textNewTab <- renderUI({
       HTML("<h2>My New Tab</h2><p>Hello!</p>")
     })
     ```
-
-8. Save the file
-
-9. Run `app.R` once more
-
-10. Navigate to “My New Tab”
+8. Save the file `app_server.R`.
+9. Run `app.R` once more.
+10. Navigate to “My New Tab”.
 
     ![The app's new tab, headed "My New Tab" with the text "Hello!" and the table of albums per year](./developer-documentation/my-new-tab.png)
 
 ## How to add a filtering feature to a data analysis tool
-
-This tutorial follows up on the previous 2 on adding a new data analysis feature and ui tab. Here, we add a year range filtering feature
-
-1. Open `albums_per_year.R`
-
-2. Delete everything in the file
-
-3. Paste the following code
-
+This tutorial follows up on the previous 2 on adding a new data analysis feature and UI tab. Here, we add a year range filtering feature.
+1. Open `albums_per_year.R`.
+2. Delete everything in the file.
+3. Paste the following code into the file:
     ```r
     albums_per_year <- function(start_year, end_year) {
       filtered <- filter(album_data, Year >= start_year, Year <= end_year)
@@ -197,59 +152,43 @@ This tutorial follows up on the previous 2 on adding a new data analysis feature
       return(counts)
     }
     ```
-
-4. Save the file
-
+4. Save the file.
 5. Open the file `app_ui.R`.
-
 6. Before the `tableOutput` for `year_count_table`, add the following:
-
     ```r
     sliderInput("count_rng", "Choose the Years", value = c(earliest_year, most_recent_year), min = earliest_year, max = most_recent_year, sep = "", step = 1),
     ```
 
     ![app_ui.R in RStudio with the sliderInput line added above the year_count_table output in the My New Tab panel](./developer-documentation/year-slider-ui.png)
-
-7. Save the file
-
-8. Open `app_server.R`
-
+7. Save the file.
+8. Open `app_server.R`.
 9. Navigate to the `output$year_count_table` line.
-
-10. Replace `albums_per_year()` to `albums_per_year(input$count_rng[1], input$count_rng[2])`
+10. Replace `albums_per_year()` with `albums_per_year(input$count_rng[1], input$count_rng[2])`
 
     ![app_server.R with albums_per_year now called with the two ends of the year slider](./developer-documentation/year-slider-server.png)
-
-11. Save the file
-
-12. Click **Run App**
+11. Save the file.
+12. Click **Run App**.
 
     ![My New Tab with a year slider set to 2001 through 2013 and a table of the number of albums in each of those years](./developer-documentation/year-slider-result.png)
 
 ## How to deploy on shinyapps.io
-
-- Refer to the official documentation: [https://docs.posit.co/shinyapps.io/guide/getting_started/](https://docs.posit.co/shinyapps.io/guide/getting_started/)
+- Refer to the official documentation: [https://docs.posit.co/shinyapps.io/guide/getting_started/](https://docs.posit.co/shinyapps.io/guide/getting_started/).
 
 ## Using your own data with your own CSV file
-
-1. Open `data/album-rankings.csv`
-
-2. Remove everything including and after line 2
-
-3. Input data as per the following format
-
+1. Open `data/album-rankings.csv`.
+2. Delete everything after line 1.
+3. Input data as per the following format:
     ```text
     <release year>, <ranking in that year>,<Album Name>,<Artist Name>,<Rating out of 10>,<empty or a v if owned on vinyl>,<empty or EP if it is an EP>,<empty or Live if it is Live>
     ```
 
-    Wrap any album or artist name that contains a comma in double quotes. For example: `"10,000 Maniacs"`
+    Wrap any album or artist name that contains a comma in double quotes. For example: `"10,000 Maniacs"`.
 
-    For the ranking, make sure to use ascending numbers, with #1 being the highest ranking. As one goes down the csv file, rows for albums in the same year should have their ranking decrease over time (so their ranking number being greater).
+    For the ranking, make sure to use ascending numbers, with 1 being the highest ranking. As you go down the csv file, rows for albums in the same year should have their ranking decrease over time (so their ranking number being greater).
 
     ![album-rankings.csv open in RStudio, showing rows for 2013 and 2014 ordered by ranking within each year](./developer-documentation/album-rankings-csv.png)
 
     The top of the file could look like this:
-
     ```csv
     Year,Ranking,Album,Artist,Rating,Vinyl,EP,Live
     2024,1,My Album,My Artist,10,v,,
@@ -258,18 +197,15 @@ This tutorial follows up on the previous 2 on adding a new data analysis feature
 # Reference
 
 ## Terms used throughout the App
-
 <Terms />
 
 ## What is `https://www.shinyapps.io`?
-
-This is a [platform](https://www.shinyapps.io) that allows for people to deploy their R apps on the internet. The current My Favorite Albums app by Chris Holstrom is currently hosted on this platform. See its documentation: [https://docs.posit.co/shinyapps.io/guide/](https://docs.posit.co/shinyapps.io/guide/)
+This is a [platform](https://www.shinyapps.io) that allows for people to deploy their R apps on the internet. The current My Favorite Albums app by Chris Holstrom is currently hosted on this platform. See its documentation: [https://docs.posit.co/shinyapps.io/guide/](https://docs.posit.co/shinyapps.io/guide/).
 
 > [!CAUTION]
 > As of 2026, all ShinyApps Applications will be moved to the new Posit Cloud, and ShinyApps will be sunsetted.
 
 ## What do the different files do?
-
 | File | What it does |
 | --- | --- |
 | `data/album-rankings.csv` | Holds the data we are analyzing (the album rankings). |

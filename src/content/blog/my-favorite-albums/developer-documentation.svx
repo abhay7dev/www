@@ -261,24 +261,26 @@ This tutorial follows up on the previous 2 on adding a new data analysis feature
 
 <Terms />
 
-## What is `https://www.shinyapps.io/`?
+## What is `https://www.shinyapps.io`?
 
-This is a [platform](https://www.shinyapps.io/) that allows for people to deploy their R apps on the internet. The current My Favorite Albums app by Chris Holstrom is currently hosted on this platform. See its documentation: [https://docs.posit.co/shinyapps.io/guide/](https://docs.posit.co/shinyapps.io/guide/)
+This is a [platform](https://www.shinyapps.io) that allows for people to deploy their R apps on the internet. The current My Favorite Albums app by Chris Holstrom is currently hosted on this platform. See its documentation: [https://docs.posit.co/shinyapps.io/guide/](https://docs.posit.co/shinyapps.io/guide/)
 
 > [!CAUTION]
 > As of 2026, all ShinyApps Applications will be moved to the new Posit Cloud, and ShinyApps will be sunsetted.
 
-## What do the different files currently do?
+## What do the different files do?
 
-- `data/album-rankings.csv` - Holds the data we are analyzing (the album rankings)
-- `rsconnect/shinyapps.io/cholstro/shiny-music.dcf` - Holds information and configuration required for deploying to the shinyapps platform. If deploying on your own, you must reconfigure the folder name and `.dcf` file
-- `albums_by_band.R` -
-- `albums_by_year.R` -
-- `app.R` - Load shiny, dplyr, ggplot2 and plotly (libraries for data analysis and deployment). Includes all other R files and launches the app
-- `app_server.R` - Server function that connects the user inputs to the functions which conduct actual data analysis. Renders tables and plots.
-- `app_ui.R` - Reads the csv file into memory, then builds the dropdown, slider values, and UI tabs.
-- `compare_bands.R` - `band_album_comparison_chart()` draws a line chart comparing two bands’ albums by year
-- `fav_bands.R` - `favorite_bands()` returns up to the top 15 artists by average rating who have at least N ranked albums. Can exclude EPs and Live Albums
-- `home.R` - Functions for the home tab
-- `number_one_albums.R` - `number_one_album()` returns #1 album in each year for chosen year range
-- `vinyl.R` - `missing_vinyl()` lists albums at or above the provided rating threshold that are not currently owned on vinyl.
+| File | What it does |
+| --- | --- |
+| `data/album-rankings.csv` | Holds the data we are analyzing (the album rankings). |
+| `rsconnect/shinyapps.io/cholstro/shiny-music.dcf` | Holds information and configuration required for deploying to the shinyapps platform. If deploying on your own, you must reconfigure the folder name and `.dcf` file. |
+| `app.R` | Load shiny, dplyr, ggplot2 and plotly (libraries for data analysis and deployment). Includes all other R files and launches the app. |
+| `app_server.R` | Server function that connects the user inputs to the functions that conduct data analysis. Renders tables and plots. |
+| `app_ui.R` | Reads the csv file into memory, then builds the dropdown, slider values, and UI tabs. |
+| `home.R` | Functions for the home tab. |
+| `albums_by_band.R` | `all_bands` lists every artist alphabetically for the dropdown. `albums_by_bands()` returns a band's albums with their years and ratings, oldest first, and `band_mean_rating()` and `band_album_count()` give that band's average rating and number of ranked albums. |
+| `albums_by_year.R` | `all_years` lists every year for the dropdown. `year_albums()` returns the albums from a chosen year in ranking order. |
+| `compare_bands.R` | `band_album_comparison_chart()` draws a line chart comparing two bands' albums by year. |
+| `fav_bands.R` | `favorite_bands()` returns up to the top 15 artists by average rating who have at least N ranked albums. Can exclude EPs and Live Albums. |
+| `number_one_albums.R` | `number_one_album()` returns #1 album in each year for chosen year range. |
+| `vinyl.R` | `missing_vinyl()` lists albums at or above the provided rating threshold that are not currently owned on vinyl. |

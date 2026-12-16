@@ -124,19 +124,15 @@ The data points being used as an example reflect the original creator's own rati
 
 # FAQ
 
-## How to access the My Favorite Albums app?
+## How do I access the My Favorite Albums app?
 
 Visit [https://cholstro.shinyapps.io/shiny-music/](https://cholstro.shinyapps.io/shiny-music/)
 
-## How to do “X” in the My Favorite Albums app?
-
-All functionality and how-to's for the app is located in the [User Guides](#user-guides).
-
-## How to see statistics on your own favorite albums?
+## How can I see statistics for my own favorite albums?
 
 See the [developer guide on adding your own CSV file](/blog/my-favorite-albums/developer-documentation#using-your-own-data-with-your-own-csv-file)
 
-## How to handle error “Disconnected from Server”
+## How do I handle the “Disconnected from Server” error?
 
 You may have been away from the page for an extended period of time. You can click the blue “Reload” button to refresh the page and reconnect to the server.
 

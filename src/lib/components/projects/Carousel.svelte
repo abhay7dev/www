@@ -1,7 +1,7 @@
 <script>
 	// Scroll-snap carousel: swipes and scrolls without JavaScript. JS adds buttons, dots, arrow
 	// keys, and each slide's distance from the center (--p signed, --d absolute, in slide widths),
-	// which drives the scale, fade, and parallax in CSS.
+	// which drives the scale and fade in CSS.
 	import { onMount } from 'svelte';
 	import IconChevronLeft from '@tabler/icons-svelte-runes/icons/chevron-left';
 	import IconChevronRight from '@tabler/icons-svelte-runes/icons/chevron-right';
@@ -211,9 +211,7 @@
 		display: block;
 		width: 100%;
 		height: 100%;
-		object-fit: cover;
-		scale: 1.2; /* room for the parallax shift */
-		translate: calc(var(--p, 0) * -8%) 0;
+		object-fit: contain; /* the whole screenshot shows, letterboxed; never cropped */
 	}
 	.slide {
 		position: relative;
@@ -247,10 +245,6 @@
 		.slide {
 			scale: none;
 			opacity: 1;
-		}
-		.slide :global(img) {
-			scale: none;
-			translate: none;
 		}
 	}
 

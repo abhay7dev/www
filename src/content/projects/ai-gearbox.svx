@@ -1,4 +1,5 @@
 ---
+draft: true
 title: AI Gearbox
 description: AI tools for studying (book search, a website summarizer, and a spell checker) in one place. Won Best Use of AI in Education at MLH's month-long hackathon.
 date: 2023-12-31

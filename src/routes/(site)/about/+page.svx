@@ -18,6 +18,10 @@ Hello, and welcome to my site. My name is Abhay, though you may know me by a dif
 
 I am, first and foremost, a student, and always will be. I am currently formally studying Computer Science at the University of Washington in Seattle at the [Paul G. Allen School of Computer Science & Engineering](https://www.cs.washington.edu/). Since I was young, I have sought to understand the constantly changing Earth we live in. 
 
+I enjoy building and am passionate about low level systems (operating systems and low latency systems in particular). I have built and contributed to open source software, and I am incredibly passionate about privacy and security. No matter the domain, I would love to chat about technology. 
+
+**Thank you for visiting :)**
+
 <em>This about me is still in progress (as of Tuesday Dec 15, 2026) </em>
 
 <!--
@@ -38,7 +42,6 @@ Throughout high school, along with linux, i continued to build projects .I did a
 
 Mu time in high school was smashed by AI, completely changing the game. As a study tool, chatgpt accelerated my learning, answering any question i had about ap biology. Coding harnesses arrived in the middle of my high school senior year, and building had become easier than ever before.
 -->
-
 # Meta
 
 - Source code: [abhay7dev/www](https://github.com/abhay7dev/www)

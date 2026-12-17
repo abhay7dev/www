@@ -4,10 +4,10 @@ description: A Wolfenstein-style 3D maze in plain Java, rendered with raycasting
 date: 2025-01-20
 order: 4
 images:
-  - src: corridor.png
-    alt: First-person view down a shaded maze corridor, with a minimap in the corner
   - src: maze.png
     alt: Another corridor in the raycaster maze with the minimap and FPS counter
+  - src: corridor.png
+    alt: First-person view down a shaded maze corridor, with a minimap in the corner
 videos:
   - src: gameplay-jan-2025.mp4
     poster: corridor.png

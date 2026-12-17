@@ -1,4 +1,5 @@
 ---
+draft: true
 title: TerraTest
 description: Could you live on that planet? A habitability score and an AI survival guide for any planet. Built at the EMP Fall 2024 hackathon.
 date: 2024-09-08

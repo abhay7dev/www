@@ -44,11 +44,20 @@ The recommended development tool for My Favorite Albums is RStudio. RStudio is a
 
 This application is meant simply for analysis of a predefined set of album ratings. This application doesn't support album streaming, discovery, or any other music features. The purpose of the web app is to perform these specific types of data analysis at a small scale. After reading this guide, you will be able to extend the capabilities of this application, adding new analytics features and web app features to improve the user experience.
 
-# Developer Guides
+# Developer Tutorials
+In these tutorials, we go through the app together: first we get the code running on your computer, then we build a new feature for the website. The feature is a table that counts how many albums were ranked in each year, in it's own tab, with a slider to choose the years. More explicitly, you will:
+- Clone the code and run the app in RStudio.
+- Write a data analysis function and connect it to the app through `app_server.R`.
+- Add a new tab to the app in `app_ui.R`.
+- Pass a user's input from the UI, through the server, into your function.
 
-## How to clone and modify the code
+Each tutorial builds on the one before it, so follow them in order. After the tutorials, you can [use your own data](#using-your-own-data-with-your-own-csv-file) and [deploy your version of the app](#how-to-deploy-on-shinyappsio).
+
 > [!DANGER]
 > **DISCLAIMER:** UI Elements may not completely follow screenshots seen in this documentation due to differences in version and/or platform.
+
+## How to clone and modify the code
+In this first tutorial, we clone the code, run the app, and make a small change to its Home tab, so you can see how editing the code changes the app.
 
 1. If not already installed, install Git.
     - Visit [https://git-scm.com/install/](https://git-scm.com/install/).
@@ -67,11 +76,13 @@ This application is meant simply for analysis of a predefined set of album ratin
     ```
 
     ![RStudio console with the install.packages command typed at the prompt](./developer-documentation/install-packages.png)
-    - The console is available in the bottom left of the RStudio window. If you do not see it, click on **Console** in the bottom left pane.![Location of RStudio Console](./developer-documentation/rstudio-console-loc.png)
+    - The console is available in the bottom left of the RStudio window. If you do not see it, click on **Console** in the bottom left pane.
+
+        ![Location of RStudio Console](./developer-documentation/rstudio-console-loc.png)
 8. Open `app.R` from the file explorer.
 
     ![RStudio with app.R open in the editor and the project's files listed in the Files pane](./developer-documentation/app-r-in-rstudio.png)
-9. Click **Run App** to see the app in action. It is available in the top right of the editor pane, and looks like a green triangle.
+9. Click **Run App** to see the app in action. It is available in the top right of the source panel, and looks like a green triangle. If the app is already running, the button says **Reload App** instead. Click it either way.
 
     ![RStudio with the Run App button highlighted in the top right of the editor pane](./developer-documentation/run-app-button.png)
 10. Open `app_server.R` from the file explorer.
@@ -79,12 +90,13 @@ This application is meant simply for analysis of a predefined set of album ratin
     ```r
     HTML("<br><h2>Welcome Tutorial!</h2><p>My Favorite Albums allows you to analayze lists of your favorite albums from multiple years.</p>")
     ```
-12. Go back to `app.R` and click **Run App** once more. You will see the following!
+12. Save `app_server.R`.
+13. Open `app.R` in the source panel and click **Run App**. The Home tab now shows your new heading.
 
     ![The app's Home tab, now headed "Welcome Tutorial!", with the counts of albums and artists below](./developer-documentation/welcome-tutorial.png)
 
 ## How to add a new data analysis feature
-We will, in this example, count the albums in each year.
+In this tutorial, we write a function that counts the albums ranked in each year, and connect it to the app so the count shows up as a table. You will learn how the parts of the app fit together: a function in its own file does the analysis, `app_server.R` turns its result into an output, and `app_ui.R` decides how that output appears on the page.
 1. Click **File -> New File -> R Script**.
 2. Paste the following code in the source panel:
     ```r
@@ -93,54 +105,66 @@ We will, in this example, count the albums in each year.
     }
     ```
 3. Save the file as `albums_per_year.R` in the main folder.
-4. In `app.R`, add `source("albums_per_year.R")` under the other `source()` lines.
-5. Save the `app.R`.
+4. In `app.R`, add `source("albums_per_year.R")` under the other `source()` lines. This loads our function when the app starts, so the rest of the app can use it.
+5. Save `app.R`.
 6. Open `app_server.R`.
-7. Add the following line of code before the last closing brace (“`}`”):
+7. Add the following lines of code before the last closing brace (“`}`”):
     ```r
     output$year_count_table <- renderTable({
       return(albums_per_year())
     })
     ```
 
+    These lines call the `albums_per_year()` function we just wrote, and `renderTable()` turns the data it returns into a table that the web page can display. Storing the table in `output$year_count_table` gives it a name (`year_count_table`) which `app_ui.R` uses to place it on the page. This code goes in `app_server.R` because the server is where the app runs R code and builds its outputs; `app_ui.R` only lays out where they appear. The last closing brace ends the `server` function, so adding the code before it puts the code inside that function.
+
     ![app_server.R in RStudio with the year_count_table block added just above the final closing brace](./developer-documentation/year-count-server.png)
-8. Open `app_ui.R`.
-9. Between line 29 and 30 (after the `textOutput("total_albums"),` line), add a new line, then paste the following code:
+8. Save `app_server.R`.
+9. Open `app_ui.R`.
+10. Between line 29 and 30 (after the `textOutput("total_albums"),` line), add a new line, then paste the following code:
     ```r
     tableOutput("year_count_table"),
     ```
 
+    `tableOutput("year_count_table")` displays the table named `year_count_table` from `app_server.R`. Where an output goes in `app_ui.R` decides where it appears, whatever its place in `app_server.R`. We put the table in the Home tab for now, so we can see it working without building a tab first. In the next tutorial, we move it into a tab of its own.
+
     ![app_ui.R in RStudio with the year_count_table output added on line 30, inside the Home tab panel](./developer-documentation/year-count-ui.png)
-10. Save all files, and then re-run the app.
+11. Save `app_ui.R`.
+12. Open `app.R` in the source panel and click **Run App**. The Home tab now shows the number of albums for each year.
 
     ![The app's Home tab showing a table of the number of albums for each year from 1993 to 2025](./developer-documentation/year-count-home.png)
 
 ## How to add a new UI Tab to the webapp
+Our table works, but it sits on the Home tab, under the welcome message. In this tutorial, we give it a tab of its own, called “Albums per Year”, with a heading that says what the table shows. You will learn how a tab is defined in `app_ui.R`, and how the outputs in a tab connect to the code in `app_server.R`.
 1. Open `app_ui.R`.
-2. In the `tabsetPanel()` function call which contains many tabPanels, find the last tab: “Vinyl”.
-3. Add a comma right after its closing `)` (after the closing parenthesis in the "Vinyl" tabPanel).
-4. Paste the following code on a new line after the comma. If this code was pasted in Home earlier, delete that:
+2. Delete the `tableOutput("year_count_table"),` line we added to the Home tab in the previous tutorial. We add it to the new tab instead.
+3. In the `tabsetPanel()` function call which contains many tabPanels, find the last tab: “Vinyl”.
+4. Add a comma right after its closing `)` (after the closing parenthesis in the "Vinyl" tabPanel).
+5. Paste the following code on a new line after the comma:
     ```r
-            tabPanel("My New Tab",
-                     htmlOutput("textNewTab"),
-                     tableOutput("year_count_table")) # if following along from the previous tutorial
+            tabPanel("Albums per Year",
+                     htmlOutput("textAlbumsPerYear"),
+                     tableOutput("year_count_table"))
     ```
-5. Save the file `app_ui.R`.
-6. Open `app_server.R`.
-7. Add this code before the last `}`:
+
+    This code adds the new tab to the UI. The tab displays two outputs. `htmlOutput("textAlbumsPerYear")` shows the tab's heading, which we write in `app_server.R` next. `tableOutput("year_count_table")` shows the table with the count of albums for each year. The UI never calls `albums_per_year()` itself: `tableOutput("year_count_table")` displays whatever `app_server.R` stores in `output$year_count_table`, which is the result of `albums_per_year()`.
+6. Save `app_ui.R`.
+7. Open `app_server.R`.
+8. Find the `output$year_count_table` block we added in the previous tutorial. Right after it, and before the last `}`, add this code:
     ```r
-    output$textNewTab <- renderUI({
-      HTML("<h2>My New Tab</h2><p>Hello!</p>")
+    output$textAlbumsPerYear <- renderUI({
+      HTML("<h2>Albums per Year</h2><p>The number of ranked albums from each year.</p>")
     })
     ```
-8. Save the file `app_server.R`.
-9. Run `app.R` once more.
-10. Navigate to “My New Tab”.
 
-    ![The app's new tab, headed "My New Tab" with the text "Hello!" and the table of albums per year](./developer-documentation/my-new-tab.png)
+    `renderUI()` turns the HTML into an output, and storing it in `output$textAlbumsPerYear` connects it to `htmlOutput("textAlbumsPerYear")` in the new tab: the two names must match. Now all of the server code for our tab sits together, the heading right after the table.
+9. Save `app_server.R`.
+10. Open `app.R` in the source panel and click **Run App**.
+11. Navigate to the “Albums per Year” tab.
+
+    ![The app's new tab, headed "Albums per Year", with the table of albums per year](./developer-documentation/my-new-tab.png)
 
 ## How to add a filtering feature to a data analysis tool
-This tutorial follows up on the previous 2 on adding a new data analysis feature and UI tab. Here, we add a year range filtering feature.
+In this last tutorial, we let the user choose which years to count, with a year range slider like the one on the Number One Albums tab. You will learn how to pass a user's input from the UI, through the server, into your function.
 1. Open `albums_per_year.R`.
 2. Delete everything in the file.
 3. Paste the following code into the file:
@@ -152,39 +176,57 @@ This tutorial follows up on the previous 2 on adding a new data analysis feature
       return(counts)
     }
     ```
-4. Save the file.
-5. Open the file `app_ui.R`.
+
+    The function now takes two inputs, the first and last year of the range, and only counts the albums between them.
+4. Save `albums_per_year.R`.
+5. Open `app_ui.R`.
 6. Before the `tableOutput` for `year_count_table`, add the following:
     ```r
     sliderInput("count_rng", "Choose the Years", value = c(earliest_year, most_recent_year), min = earliest_year, max = most_recent_year, sep = "", step = 1),
     ```
 
-    ![app_ui.R in RStudio with the sliderInput line added above the year_count_table output in the My New Tab panel](./developer-documentation/year-slider-ui.png)
-7. Save the file.
+    This adds a slider named `count_rng`. `earliest_year` and `most_recent_year` are defined at the top of `app_ui.R` as the first and last years in the dataset. They set the ends of the slider, and where its two handles start.
+
+    ![app_ui.R in RStudio with the sliderInput line added above the year_count_table output in the Albums per Year tab panel](./developer-documentation/year-slider-ui.png)
+7. Save `app_ui.R`.
 8. Open `app_server.R`.
 9. Navigate to the `output$year_count_table` line.
-10. Replace `albums_per_year()` with `albums_per_year(input$count_rng[1], input$count_rng[2])`
+10. Replace `albums_per_year()` with `albums_per_year(input$count_rng[1], input$count_rng[2])`.
+
+    `input$count_rng` is the slider's current value: a pair of years. `input$count_rng[1]` is the start of the range and `input$count_rng[2]` is the end, and they become the function's `start_year` and `end_year`. This is why the function takes two inputs. The slider starts at `earliest_year` and `most_recent_year`, so until the user moves it, the table counts every year.
 
     ![app_server.R with albums_per_year now called with the two ends of the year slider](./developer-documentation/year-slider-server.png)
-11. Save the file.
-12. Click **Run App**.
+11. Save `app_server.R`.
+12. Open `app.R` in the source panel and click **Run App**.
 
-    ![My New Tab with a year slider set to 2001 through 2013 and a table of the number of albums in each of those years](./developer-documentation/year-slider-result.png)
+    ![The Albums per Year tab with a year slider set to 2001 through 2013 and a table of the number of albums in each of those years](./developer-documentation/year-slider-result.png)
 
-## How to deploy on shinyapps.io
-- Refer to the official documentation: [https://docs.posit.co/shinyapps.io/guide/getting_started/](https://docs.posit.co/shinyapps.io/guide/getting_started/).
+# Using Your Own Data and Deploying
 
 ## Using your own data with your own CSV file
-1. Open `data/album-rankings.csv`.
-2. Delete everything after line 1.
-3. Input data as per the following format:
-    ```text
-    <release year>, <ranking in that year>,<Album Name>,<Artist Name>,<Rating out of 10>,<empty or a v if owned on vinyl>,<empty or EP if it is an EP>,<empty or Live if it is Live>
+These steps are not part of the greater tutorial, and you can follow them on their own, without the tutorials above. Here, we replace the app's dataset with your own album rankings. Once the app runs on your data, you can share it with others by [deploying it on shinyapps.io](#how-to-deploy-on-shinyappsio).
+1. In the `data` folder, rename `album-rankings.csv` to `album-rankings-original.csv`. This keeps the provided dataset as a backup.
+2. Click **File -> New File -> Text File**, and save it in the `data` folder as `album-rankings.csv`. The app reads the file with this name.
+3. Paste the following header row as the first line of the file:
+    ```csv
+    Year,Ranking,Album,Artist,Rating,Vinyl,EP,Live
     ```
+4. Add one row for each album below the header row, with a value for each column, separated by commas:
+
+    | Column | Data type | Expected values | Example |
+    | --- | --- | --- | --- |
+    | `Year` | Whole number | The year the album was released. | `2024` |
+    | `Ranking` | Whole number | The album's ranking among the albums from the same year, with 1 being the highest ranking. | `1` |
+    | `Album` | Text | The album's name. | `My Album` |
+    | `Artist` | Text | The name of the artist or band. | `My Artist` |
+    | `Rating` | Number | The album's rating out of 10, with higher numbers being better. | `10` |
+    | `Vinyl` | Text | `v` if you own the album on vinyl. Otherwise, leave it empty. | `v` |
+    | `EP` | Text | `EP` if the album is an EP. Otherwise, leave it empty. | (empty) |
+    | `Live` | Text | `Live` if the album was recorded live. Otherwise, leave it empty. | (empty) |
 
     Wrap any album or artist name that contains a comma in double quotes. For example: `"10,000 Maniacs"`.
 
-    For the ranking, make sure to use ascending numbers, with 1 being the highest ranking. As you go down the csv file, rows for albums in the same year should have their ranking decrease over time (so their ranking number being greater).
+    The rows can be in any order. The provided dataset lists them by year, then by ranking, which helps make the file easier to read.
 
     ![album-rankings.csv open in RStudio, showing rows for 2013 and 2014 ordered by ranking within each year](./developer-documentation/album-rankings-csv.png)
 
@@ -193,6 +235,21 @@ This tutorial follows up on the previous 2 on adding a new data analysis feature
     Year,Ranking,Album,Artist,Rating,Vinyl,EP,Live
     2024,1,My Album,My Artist,10,v,,
     ```
+5. Save `album-rankings.csv`.
+6. Open `app.R` in the source panel and click **Run App**. The app now analyzes your albums.
+
+## How to deploy on shinyapps.io
+[shinyapps.io](https://www.shinyapps.io) is a service from Posit, the company behind RStudio, that hosts Shiny apps. Deploying the app there serves it from Posit's servers at a public web address, the same way the original app is served at [https://cholstro.shinyapps.io/shiny-music/](https://cholstro.shinyapps.io/shiny-music/). You would deploy your version to share it, for example one running on your own data, with people who do not have R or RStudio.
+
+> [!CAUTION]
+> shinyapps.io is being replaced by Posit Connect Cloud. See Posit's migration guide: [https://docs.posit.co/con
+nect-cloud/user/shinyapps-migration.html](https://docs.posit.co/connect-cloud/user/shinyapps-migration.html).
+
+1. Create an account on [shinyapps.io](https://www.shinyapps.io).
+2. Follow the official documentation to connect RStudio to your account: [https://docs.posit.co/shinyapps.io/guide/getting_started/](https://docs.posit.co/shinyapps.io/guide/getting_started/).
+3. Delete the `rsconnect` folder from the project. It records where the original app is deployed, and RStudio creates a new one for your account.
+4. Open `app.R` in the source panel and click **Publish**, the blue icon next to **Run App**.
+5. Keep every R file and the `data` folder selected, so the app has its code and its data on the server, and click **Publish**. When it finishes, your app opens at its new address.
 
 # Reference
 
@@ -200,16 +257,13 @@ This tutorial follows up on the previous 2 on adding a new data analysis feature
 <Terms />
 
 ## What is `https://www.shinyapps.io`?
-This is a [platform](https://www.shinyapps.io) that allows for people to deploy their R apps on the internet. The current My Favorite Albums app by Chris Holstrom is currently hosted on this platform. See its documentation: [https://docs.posit.co/shinyapps.io/guide/](https://docs.posit.co/shinyapps.io/guide/).
-
-> [!CAUTION]
-> As of 2026, all ShinyApps Applications will be moved to the new Posit Cloud, and ShinyApps will be sunsetted.
+This is a [platform](https://www.shinyapps.io) that allows for people to deploy their R apps on the internet. The original My Favorite Albums app is hosted on this platform. See its documentation: [https://docs.posit.co/shinyapps.io/guide/](https://docs.posit.co/shinyapps.io/guide/).
 
 ## What do the different files do?
 | File | What it does |
 | --- | --- |
 | `data/album-rankings.csv` | Holds the data we are analyzing (the album rankings). |
-| `rsconnect/shinyapps.io/cholstro/shiny-music.dcf` | Holds information and configuration required for deploying to the shinyapps platform. If deploying on your own, you must reconfigure the folder name and `.dcf` file. |
+| `rsconnect/shinyapps.io/cholstro/shiny-music.dcf` | Holds information and configuration required for deploying to the shinyapps platform. If deploying on your own, delete the `rsconnect` folder first (see [How to deploy on shinyapps.io](#how-to-deploy-on-shinyappsio)). |
 | `app.R` | Load shiny, dplyr, ggplot2 and plotly (libraries for data analysis and deployment). Includes all other R files and launches the app. |
 | `app_server.R` | Server function that connects the user inputs to the functions that conduct data analysis. Renders tables and plots. |
 | `app_ui.R` | Reads the csv file into memory, then builds the dropdown, slider values, and UI tabs. |

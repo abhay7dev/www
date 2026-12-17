@@ -13,7 +13,7 @@ tags: [documentation, tutorial]
 # What is the My Favorite Albums App
 <Intro />
 
-You are a user looking to use the My Favorite Albums website to learn about another person's music preferences and rankings. You can potentially find new music, and also compare the ratings against your own. In this documentation and the linked website, you will be looking at Holstrom's music ratings specifically. You do not need programming or data analytics experience - just the ability to interpret graphs.
+You are a user looking to use the My Favorite Albums website to learn about another person's music preferences and rankings. You can potentially find new music, and also compare the ratings against your own. In this documentation and the linked website, you are looking at Holstrom's music ratings specifically. You do not need programming or data analytics experience - just the ability to interpret graphs.
 
 The software is able to perform a pre-defined set of analytics on the website's data. The actions include showing you some statistics on the analyzed dataset, showing you number one albums for a range of years, getting a ranking of all albums in a year, getting the ratings for albums by a specific artist, getting his favorite artists, comparing different artist ratings, and getting his top-rated albums not owned on a Vinyl.
 
@@ -39,55 +39,63 @@ The data points being used as an example reflect the original creator's own rati
 
     ![The My Favorite Albums home page, with a row of tabs and a welcome message listing 944 albums and 470 artists](./user-documentation/home.png)
 
-## How to use the Number One Albums analysis tool
-1. Click on the “Number One Albums Tab”. You will see something akin to the following. This page contains Chris’ (the site’s author) number one album for each year, based on album release date on Album release date.
+## How to use the Number One Albums tool
+The Number One Albums tool shows the number one album for each year, based on album release date.
+1. Click on the “Number One Albums” tab. The tab shows a year slider above a table of the number one albums.
 
     ![The Number One Albums tab, with a year slider above a table of one album and artist per year](./user-documentation/number-one-albums.png)
-2. If you want to filter to albums from specific years, drag the left and right sliders under the “Choose the Years” header to adjust the filtering. For example, to see number one albums from 2005 to 2017, select the following.
+2. If you want to filter to albums from specific years, drag the left and right sliders under the “Choose the Years” header to adjust the filtering. For example, to see number one albums from 2005 to 2017, move the sliders to 2005 and 2017.
 
     ![The Choose the Years slider with its handles at 2005 and 2017](./user-documentation/number-one-albums-slider.png)
 
-## How to use the Top Albums by Year analysis tool
-1. Click on the “Top Albums by Year Tab”. You will see something akin to the following. This page allows you to see a list of Chris’ rated albums in a list ordered from highest rated to lowest rated for a specific year.
+## How to use the Top Albums by Year tool
+The Top Albums by Year tool lists the albums from a specific year in rank order, from the highest ranked to the lowest.
+1. Click on the “Top Albums by Year” tab. The tab shows a drop-down menu of years and a **Submit** button.
 
     ![The Top Albums by Year tab, with a year drop-down menu set to 1993 and a Submit button](./user-documentation/top-albums-by-year.png)
 2. Click the arrow icon to open the drop-down menu and choose the year you want to look at.
-3. Click **Submit**. You will see a list of albums and their ranking based on Chris’ ratings of the albums.
+3. Click **Submit**. A table lists the albums from that year and their rankings.
 
     ![The ranked table of albums and artists for 2022, starting with Asphalt Meadows by Death Cab for Cutie](./user-documentation/top-albums-2022.png)
 
 ## How to use the Artists’ Albums tool
-1. Click on the “Artists’ Albums” tab.
+The Artists’ Albums tool lists every rated album by a specific band or artist, with the number of albums and their average rating.
+1. Click on the “Artists’ Albums” tab. The tab shows a drop-down menu of bands and artists and a **Submit** button.
 
     ![The Artists' Albums tab, with a drop-down menu of bands and artists and a Submit button](./user-documentation/artists-albums.png)
 2. Click on the drop-down menu and choose the band or artist to view.
-3. Click **Submit**. You will see all albums by the artist Chris has rated.
+    - The menu has many artists. To find one quickly, click the drop-down menu, press Delete, and start typing: the menu only shows the artists whose names match what you type.
+3. Click **Submit**. A table lists every rated album by the artist, with the number of albums and their average rating below it.
 
     ![A table of 12 albums by The Decemberists with their years and ratings, and an average rating of 8.92](./user-documentation/artists-albums-decemberists.png)
 
 ## How to use the Favorite Artists tool
-1. Click on the “Favorite Artists” tab. You will see something akin to the following.
+The Favorite Artists tool lists up to 15 artists with the highest average album ratings.
+1. Click on the “Favorite Artists” tab. The tab shows a drop-down menu, a checkbox, and a **Submit** button.
 
     ![The Favorite Artists tab, with a minimum number of albums drop-down menu, a checked "Exclude EPs and Live Albums" checkbox, and a Submit button](./user-documentation/favorite-artists.png)
-2. Click on the drop-down menu and choose the minimum number of albums that would need to be rated in order to be ranked.
+2. Click on the drop-down menu and choose the minimum number of albums. Only artists with at least this many rated albums appear in the results.
     - If you do not want to Exclude EPs and Live Albums, uncheck the checkbox.
-3. Click the “Submit” button. You will see something akin to the following. The output sorts artists by average rating in descending order, and all of them have at least as many albums rated as selected in the drop-down menu.
+3. Click **Submit**. A table lists the artists by average rating, from highest to lowest, with each artist's number of rated albums.
 
     ![A table of artists with their average ratings and number of albums, led by Elliott Smith at 9.29](./user-documentation/favorite-artists-results.png)
 
 ## How to use the Artist Comparison tool
-1. Click on the “Artist Comparison” tab. You will see something akin to the following. Two artists are randomly selected. This tool presents a graph with both the first and second artists’ albums plotted, with the x axis being release date for the album and y axis being its rating out of ten. With this tool, one can compare ratings of two artists over time.
+The Artist Comparison tool compares the album ratings of two artists over time.
+1. Click on the “Artist Comparison” tab. Two artists are randomly selected. The graph plots both artists’ albums, with the x axis being the album's release year and the y axis being its rating out of ten.
 
     ![The Artist Comparison tab, with two artist drop-down menus above a graph of ratings by year that has one point for each artist](./user-documentation/artist-comparison.png)
 2. Click the drop-down menu under the “First band or artist” section. Select the first artist to analyze.
-3. Click the drop-down menu under the “Second band or artist” section. Select the second artist to analyze.
+3. Click the drop-down menu under the “Second band or artist” section. Select the second artist to analyze. The graph updates to compare the two artists.
 
     ![Line graph comparing album ratings for The Decemberists and Mason Jennings from 1998 to 2025](./user-documentation/artist-comparison-results.png)
+4. Move your mouse over a dot on the graph to see the details of that album: its name, artist, year, and rating.
 
 ## How to use the Vinyl tool
-1. Click on the “Vinyl” tab. This tool allows one to see Chris’ “Top-Rated Albums Not Owned on Vinyl”.
+The Vinyl tool lists the top-rated albums that are not owned on vinyl.
+1. Click on the “Vinyl” tab.
 2. Click the drop-down menu to select the minimum rating for the albums to display.
-3. Click “Submit”. Following this, one will see all the albums Chris rates at the minimum rating or above.
+3. Click **Submit**. A table lists every album rated at the minimum rating or above that is not owned on vinyl.
 
     ![The Vinyl tab set to "8 and higher", listing albums, artists, and ratings](./user-documentation/vinyl.png)
 

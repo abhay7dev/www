@@ -32,7 +32,7 @@ const walk = (dir) =>
 	});
 const files = walk('');
 
-/** Maps a site path to the built file Cloudflare Pages would serve. */
+/** Maps a site path to the built file Cloudflare would serve. */
 function fileFor(urlPath) {
 	const clean = decodeURI(urlPath.split(/[?#]/)[0]).replace(/^\//, '');
 	const candidates =

@@ -88,7 +88,7 @@ export default defineConfig({
 			},
 			// The default is Date.now(), which makes every build's HTML differ. Cloudflare Pages
 			// provides the commit SHA during builds.
-			version: { name: process.env.CF_PAGES_COMMIT_SHA ?? 'local' }
+			version: { name: process.env.WORKERS_CI_COMMIT_SHA ?? 'local' }
 		})
 	]
 });

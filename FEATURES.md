@@ -149,7 +149,7 @@ Old Hugo site (read-only). 8 standalone posts in `content/posts/`, images in `st
 
 - `svelte-check` (requires `typescript`). [deferred]
 - CI / GitHub Actions. [deferred]
-- Cloudflare preview deployments: off. [confirmed]
+- Cloudflare preview deployments (non-production branch builds on Workers): off. [confirmed]
 - Tags, search. [not planned]
 - Scheduled publishing. [not planned]
 - Pagination. [not planned]

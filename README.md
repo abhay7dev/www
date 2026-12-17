@@ -1,6 +1,6 @@
 # www
 
-The 5th iteration of my personal website, built with SvelteKit and mdsvex, prerendered to static files for Cloudflare Pages. Project rules and decisions live in [AGENTS.md](AGENTS.md); feature details in [FEATURES.md](FEATURES.md).
+The 5th iteration of my personal website, built with SvelteKit and mdsvex, prerendered to static files served by a Cloudflare Worker (static assets only, no Worker script). Project rules and decisions live in [AGENTS.md](AGENTS.md); feature details in [FEATURES.md](FEATURES.md).
 
 ## Commands
 
@@ -17,13 +17,14 @@ Requires Bun ≥ 1.4.4 (production builds use exactly 1.4.4).
 | `bun run test` | Unit tests (`bun test`) |
 | `bun run lint` / `bun run format` | Prettier + ESLint |
 
-## Deploying (Cloudflare Pages)
+## Deploying (Cloudflare Workers)
 
-`wrangler.toml` sets the project name, output directory (`build`), and compatibility date. Set these in the Pages project dashboard (a Pages config file cannot hold them):
+`wrangler.toml` sets the Worker's name (`www`, must match the dashboard), compatibility date, and static assets: the `build` directory, with `404-page` handling so the nearest `404.html` is served for unknown paths. Set these in the Worker's build settings in the dashboard:
 
-- Build command: `bun install --frozen-lockfile && bun run build`
-- Environment variables: `BUN_VERSION=1.4.4`, `SKIP_DEPENDENCY_INSTALL=1`
-- Preview deployments: disabled (production branch only)
+- Root directory: `/`
+- Build command: `bun run build` (Cloudflare detects Bun 1.4.4 from the lockfile and runs `bun install --frozen-lockfile` itself)
+- Deploy command: `npx wrangler deploy`
+- Non-production branch builds: disabled (production branch only)
 
 `static/_headers` sets security and cache headers; `_redirects` is generated from `src/redirects.txt` and each post's `redirect_from`.
 
